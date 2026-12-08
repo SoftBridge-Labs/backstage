@@ -1,69 +1,291 @@
-import Image from "next/image";
+"use client";
+
+import Link from "next/link";
+import { useEffect, useState } from "react";
+import type { FormEvent } from "react";
+import { useRouter } from "next/navigation";
+import { useAuth } from "@/components/auth-provider";
+import PublicBackstageRoute from "@/components/public-backstage-route";
+import Icon from "@/components/backstage-icon";
+
+const signupUrl = "https://account.softbridgelabs.in/";
+
+function BrandMark() {
+  return (
+    <span className="brand-mark" aria-hidden="true">
+      <span />
+      <span />
+      <span />
+      <span />
+    </span>
+  );
+}
+
+function ArrowIcon() {
+  return (
+    <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+      <path d="M4.167 10h11.666M10 4.167 15.833 10 10 15.833" />
+    </svg>
+  );
+}
+
+function EyeIcon({ visible }: { visible: boolean }) {
+  return (
+    <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+      {visible ? (
+        <>
+          <path d="M2.5 10s2.5-5 7.5-5 7.5 5 7.5 5-2.5 5-7.5 5-7.5-5-7.5-5Z" />
+          <circle cx="10" cy="10" r="2" />
+        </>
+      ) : (
+        <>
+          <path d="m3 3 14 14M8.2 5.3A8.3 8.3 0 0 1 10 5c5 0 7.5 5 7.5 5a12 12 0 0 1-2.1 2.7M5.6 5.8C3.5 7.1 2.5 10 2.5 10s2.5 5 7.5 5c.8 0 1.5-.1 2.2-.4" />
+          <path d="M8.6 8.6a2 2 0 0 0 2.8 2.8" />
+        </>
+      )}
+    </svg>
+  );
+}
 
 export default function Home() {
-  return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
+  const { isLoading: isCheckingSession, token, signIn } = useAuth();
+  const router = useRouter();
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState("");
+  const [showAllEvents, setShowAllEvents] = useState(false);
+
+  useEffect(() => {
+    if (token) router.replace("/dashboard");
+  }, [router, token]);
+
+  async function handleLogin(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setError("");
+    setIsLoading(true);
+
+    try {
+      await signIn(email, password);
+    } catch (loginError) {
+      setError(
+        loginError instanceof Error
+          ? loginError.message
+          : "We couldn't reach SoftBridge Accounts. Check your connection and try again.",
+      );
+    } finally {
+      setIsLoading(false);
+    }
+  }
+
+  if (isCheckingSession || token) {
+    return (
+      <main className="auth-loading-screen">
+        <span className="brand-mark" aria-hidden="true">
+          <span />
+          <span />
+          <span />
+          <span />
+        </span>
+        <span>Getting your Backstage ready…</span>
       </main>
-    </div>
+    );
+  }
+
+  if (showAllEvents) {
+    return (
+      <>
+        <PublicBackstageRoute view="explore" />
+      </>
+    );
+  }
+
+  return (
+    <main className="page-shell">
+      <header className="topbar">
+        <Link className="brand" href="/" aria-label="Backstage home">
+          <BrandMark />
+          <span className="brand-name">backstage</span>
+          <span className="brand-by">by SoftBridge Labs</span>
+        </Link>
+        <div className="topbar-note">
+          <span className="status-dot" />
+          <span>Make room for good things.</span>
+        </div>
+      </header>
+
+      <div className="main-grid">
+        <section className="welcome-panel" aria-labelledby="welcome-title">
+          <div className="eyebrow">
+            <span className="eyebrow-line" />
+            A place to find your people
+          </div>
+
+          <h1 id="welcome-title">
+            Good things
+            <br />
+            happen <span className="headline-accent">together.</span>
+          </h1>
+          <p className="welcome-copy">
+            Find your corner of the world. Join a club, share what you love, and
+            make plans worth showing up for.
+          </p>
+
+          <div className="community-art" aria-label="A snapshot of the Backstage community">
+            <div className="art-sun" />
+            <div className="art-orbit orbit-one" />
+            <div className="art-orbit orbit-two" />
+            <div className="art-label label-top">
+              <span className="label-icon label-icon-lilac"><Icon name="users" size={18} /></span>
+              <span>
+                <strong>People who get it</strong>
+                <small>Find your kind of community</small>
+              </span>
+              <span className="label-arrow"><Icon name="arrow-up-right" size={15} /></span>
+            </div>
+            <div className="art-label label-bottom">
+              <span className="label-icon label-icon-green"><Icon name="calendar" size={18} /></span>
+              <span>
+                <strong>Plans on the calendar</strong>
+                <small>From &ldquo;we should&rdquo; to &ldquo;see you there&rdquo;</small>
+              </span>
+              <span className="label-arrow"><Icon name="arrow-up-right" size={15} /></span>
+            </div>
+            <div className="art-caption">
+              <span className="caption-avatars" aria-hidden="true">
+                <i>J</i>
+                <i>M</i>
+                <i>A</i>
+                <i>+</i>
+              </span>
+              <span>There&rsquo;s a seat for you.</span>
+            </div>
+            <svg className="art-sparkle sparkle-one" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 1.5 14.3 9.7 22.5 12l-8.2 2.3L12 22.5l-2.3-8.2L1.5 12l8.2-2.3L12 1.5Z" />
+            </svg>
+            <svg className="art-sparkle sparkle-two" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 1.5 14.3 9.7 22.5 12l-8.2 2.3L12 22.5l-2.3-8.2L1.5 12l8.2-2.3L12 1.5Z" />
+            </svg>
+          </div>
+
+          <div className="welcome-footer">
+            <span>COMMUNITIES · EVENTS · GOOD COMPANY</span>
+            <span className="footer-heart"><Icon name="heart" size={15} filled /></span>
+          </div>
+
+          <button 
+            className="button button-dark" 
+            onClick={() => setShowAllEvents(true)}
+            type="button"
+          >
+            Explore events <ArrowIcon />
+          </button>
+        </section>
+
+        <section className="login-panel" aria-labelledby="login-title">
+          <div className="login-card">
+            <div className="card-kicker">
+              <span className="mini-star"><Icon name="sparkles" size={17} /></span>
+              YOUR BACKSTAGE PASS
+            </div>
+            <>
+              <h2 id="login-title">Welcome back.</h2>
+              <p className="login-description">
+                Your people are right where you left them.
+              </p>
+
+              <form className="login-form" onSubmit={handleLogin}>
+                  <label htmlFor="email">Email address</label>
+                  <input
+                    autoComplete="email"
+                    id="email"
+                    name="email"
+                    onChange={(event) => setEmail(event.target.value)}
+                    placeholder="you@example.com"
+                    required
+                    type="email"
+                    value={email}
+                  />
+
+                  <div className="password-label-row">
+                    <label htmlFor="password">Password</label>
+                  </div>
+                  <div className="password-field">
+                    <input
+                      autoComplete="current-password"
+                      id="password"
+                      name="password"
+                      onChange={(event) => setPassword(event.target.value)}
+                      placeholder="Enter your password"
+                      required
+                      type={showPassword ? "text" : "password"}
+                      value={password}
+                    />
+                    <button
+                      aria-label={showPassword ? "Hide password" : "Show password"}
+                      className="password-toggle"
+                      onClick={() => setShowPassword(!showPassword)}
+                      type="button"
+                    >
+                      <EyeIcon visible={showPassword} />
+                    </button>
+                  </div>
+
+                  {error && (
+                    <p className="form-error" role="alert">
+                      <span aria-hidden="true">!</span>
+                      {error}
+                    </p>
+                  )}
+
+                  <button className="submit-button" disabled={isLoading} type="submit">
+                    {isLoading ? (
+                      <>
+                        <span className="button-spinner" />
+                        Signing you in…
+                      </>
+                    ) : (
+                      <>
+                        Log in to Backstage
+                        <ArrowIcon />
+                      </>
+                    )}
+                  </button>
+              </form>
+
+              <div className="signup-prompt">
+                New around here?
+                <a href={signupUrl} rel="noreferrer" target="_blank">
+                  Create an account <ArrowIcon />
+                </a>
+              </div>
+            </>
+
+            <div className="card-footnote">
+              <span className="lock-icon"><Icon name="lock" size={15} /></span>
+              One account, all things SoftBridge
+            </div>
+          </div>
+
+          <div className="login-aside">
+            <span className="aside-sparkle"><Icon name="sparkles" size={20} /></span>
+            <p>
+              A good community doesn&rsquo;t just happen.
+              <br />
+              <strong>It starts with showing up.</strong>
+            </p>
+          </div>
+        </section>
+      </div>
+
+      <footer className="page-footer">
+        <span>© SoftBridge Labs</span>
+        <span className="footer-center">MADE FOR THE MOMENTS THAT MATTER</span>
+        <a href={signupUrl} rel="noreferrer" target="_blank">
+          SoftBridge Accounts <ArrowIcon />
+        </a>
+      </footer>
+    </main>
   );
 }
