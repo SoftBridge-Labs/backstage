@@ -1,0 +1,126 @@
+/* /communities search bar, /community/[id]/members, and /community/[id]/invite */
+.club-search {
+  display: grid;
+  grid-template-columns: minmax(220px, 1.4fr) minmax(140px, 1fr) minmax(140px, 1fr) auto;
+  gap: 10px;
+  align-items: stretch;
+  padding: 10px;
+  border-radius: 16px;
+  background: #ffffff;
+  border: 1px solid rgba(25, 31, 24, 0.1);
+  box-shadow: 0 4px 16px rgba(20, 26, 19, 0.04);
+}
+
+.club-search .search-field {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 12px;
+  background: #f8f7f3;
+  border: 1px solid rgba(25, 31, 24, 0.12);
+}
+
+.club-search .search-field input {
+  border: none;
+  background: transparent;
+  padding: 10px 0;
+  width: 100%;
+  outline: none;
+}
+
+.club-search .filter-field {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
+  min-height: 44px;
+  padding: 6px 14px;
+  border-radius: 12px;
+  background: #f8f7f3;
+  border: 1px solid rgba(25, 31, 24, 0.12);
+}
+
+.club-search .filter-field span {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: #5b6359;
+  line-height: 1.1;
+}
+
+.club-search .filter-field input {
+  border: none;
+  background: transparent;
+  padding: 2px 0;
+  font-size: 0.9rem;
+  outline: none;
+}
+
+.club-search > .button {
+  min-height: 44px;
+  padding: 0 20px;
+  border-radius: 12px;
+}
+
+/* Members & Invite panels */
+.members-panel,
+.invite-panel {
+  background: #ffffff;
+  border: 1px solid rgba(25, 31, 24, 0.1);
+  border-radius: 18px;
+  padding: 22px 24px;
+  box-shadow: 0 4px 16px rgba(20, 26, 19, 0.04);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.members-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 12px;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.member-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: #f9f8f4;
+  border: 1px solid rgba(25, 31, 24, 0.08);
+}
+
+.invite-link-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
+
+.invite-link-row input {
+  flex: 1;
+  min-width: 220px;
+}
+
+@media (max-width: 860px) {
+  .club-search {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Fix member avatar aspect ratio in /community/[id]/members */
+.member-row img,
+.member-avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  object-fit: cover;
+  flex-shrink: 0;
+}

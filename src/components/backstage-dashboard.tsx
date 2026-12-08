@@ -449,6 +449,7 @@ export default function BackstageDashboard({
   const [certificateRefreshVersion, setCertificateRefreshVersion] = useState(0);
   const [selectedEvent, setSelectedEvent] = useState<EventRecord | null>(null);
   const [certificateEvent, setCertificateEvent] = useState<EventRecord | null>(null);
+  const [promoteEventTarget, setPromoteEventTarget] = useState<EventRecord | null>(null);
   const [members, setMembers] = useState<ClubMember[]>([]);
   const [membersTotal, setMembersTotal] = useState(0);
   const [memberOffset, setMemberOffset] = useState(0);
@@ -458,6 +459,15 @@ export default function BackstageDashboard({
   const [analyticsRequiresPro, setAnalyticsRequiresPro] = useState(false);
   const [selectedTicket, setSelectedTicket] = useState<Ticket | null>(null);
   const [tickets, setTickets] = useState<Ticket[]>([]);
+  const activeTicketByEventId = useMemo(() => {
+    const map = new Map<string, Ticket>();
+    for (const ticket of tickets) {
+      if (!["PENDING_APPROVAL", "PENDING_PAYMENT", "CONFIRMED", "CHECKED_IN"].includes(ticket.status || "")) continue;
+      const eid = ticket.eventId || (ticket.event ? eventIdentifier(ticket.event) : "");
+      if (eid && !map.has(eid)) map.set(eid, ticket);
+    }
+    return map;
+  }, [tickets]);
   const [ticketNotFound, setTicketNotFound] = useState(false);
   const [ticketErrorMessage, setTicketErrorMessage] = useState("");
   const [eventRsvps, setEventRsvps] = useState<EventRsvp[]>([]);
@@ -1571,14 +1581,15 @@ export default function BackstageDashboard({
     }
   }
 
-  async function deleteEvent(event: EventRecord) {
+  async function deleteEvent(event: EventRecord, force = false) {
     const id = eventIdentifier(event);
     if (!id) return;
-    if (!window.confirm(`Permanently delete “${event.title}”? This is allowed only if it has no ticket, certificate, or promotion history.`)) return;
+    if (!force && !window.confirm(`Permanently delete “${event.title}”? This is allowed only if it has no ticket, certificate, or promotion history.`)) return;
+    if (force && !window.confirm(`Force delete “${event.title}”? This will permanently delete the event AND all its tickets, certificates, and promotions.`)) return;
     setBusyAction(`delete-event:${id}`);
     try {
       await backstageRequest<JsonRecord>(
-        `/backstage/events/${encodeURIComponent(id)}/permanent`,
+        `/backstage/events/${encodeURIComponent(id)}/permanent${force ? "?force=true" : ""}`,
         token,
         { method: "DELETE" },
       );
@@ -1587,8 +1598,12 @@ export default function BackstageDashboard({
         setSelectedEvent(null);
         router.push("/communities");
       }
-      setNotice({ kind: "success", message: "The old event was permanently deleted." });
+      setNotice({ kind: "success", message: force ? "Event and its history were force-deleted." : "The old event was permanently deleted." });
     } catch (error) {
+      if (!force && window.confirm(`${getErrorMessage(error)}\n\nDo you want to FORCE DELETE this event and all its tickets, certificates, and promotions?`)) {
+        await deleteEvent(event, true);
+        return;
+      }
       handleApiError(error);
     } finally {
       setBusyAction("");
@@ -2184,9 +2199,6 @@ export default function BackstageDashboard({
             <span className="promo-flower"><Icon name="sparkles" size={20} /></span>
             <strong>Have a thing?</strong>
             <p>There’s a club for it. Or you could start one.</p>
-            <button onClick={() => setView("new-club")} type="button">
-              Create a club <Icon name="arrow-up-right" size={15} />
-            </button>
           </div>
         )}
 
@@ -2360,6 +2372,14 @@ export default function BackstageDashboard({
               isLoadingEvents={isLoadingManageEvents}
               eventsError={manageEventsError}
               onCreateClub={() => setView("new-club")}
+              onCreateEvent={(club) => {
+                const id = communityRouteIdentifier(club);
+                if (!id) {
+                  setNotice({ kind: "error", message: "This club is missing its ID or slug." });
+                  return;
+                }
+                router.push(`/community/${encodeURIComponent(id)}/events/new`);
+              }}
               onExplore={() => setView("explore")}
               onManageEvents={loadManagedClubEvents}
               onOpenClub={openClub}
@@ -2372,7 +2392,7 @@ export default function BackstageDashboard({
               onArchiveEvent={archiveEvent}
               onRestoreEvent={restoreEvent}
               onDeleteEvent={deleteEvent}
-              onPromoteEvent={promoteEvent}
+              onPromoteEvent={(event) => setPromoteEventTarget(event)}
               onSendCertificates={(event) => setCertificateEvent(event)}
               busyAction={busyAction}
               token={token}
@@ -2389,7 +2409,7 @@ export default function BackstageDashboard({
                 events={events}
                 isLoading={isLoadingClub}
                 canOrganize={Boolean(selectedClub.isOwner || selectedClub.isOrganizer)}
-                compact={view === "members" || view === "analytics"}
+                compact={view === "members" || view === "analytics" || view === "invite" || view === "check-in"}
                 joined={
                   isClubForUser(
                     selectedClub,
@@ -2423,6 +2443,7 @@ export default function BackstageDashboard({
                 onCancelEvent={cancelEvent}
                 onSaveEvent={toggleSavedEvent}
                 savedEvents={savedEvents}
+                activeTicketByEventId={activeTicketByEventId}
               />
             )}
           {["club", "new-event", "edit-club", "members", "analytics", "broadcast", "invite", "check-in"].includes(view) &&
@@ -2562,7 +2583,9 @@ export default function BackstageDashboard({
           clubIsPro={selectedClub?.planCode === "PAID_PRO"}
           isPaid={Boolean(plan?.isPaid)}
           onClose={() => {
-            setView("club");
+            const cid = communityRouteIdentifier(selectedClub);
+            setView(cid ? "club" : "my-clubs");
+            router.replace(cid ? `/community/${encodeURIComponent(cid)}` : "/my-clubs");
           }}
           onSubmit={createEvent}
         />
@@ -2575,7 +2598,11 @@ export default function BackstageDashboard({
           isPaid={Boolean(plan?.isPaid)}
           initialEvent={selectedEvent}
           isEditing
-          onClose={() => setView("event")}
+          onClose={() => {
+            const eid = eventIdentifier(selectedEvent);
+            setView(eid ? "event" : "my-clubs");
+            router.replace(eid ? `/event/${encodeURIComponent(eid)}` : "/my-clubs");
+          }}
           onSubmit={updateEvent}
         />
       )}
@@ -2601,6 +2628,76 @@ export default function BackstageDashboard({
             setNotice({ kind: "success", message: "Certificate saved and emailed to the recipient." });
           }}
         />
+      )}
+      {promoteEventTarget && (
+        <div
+          className="bottom-sheet-backdrop"
+          onClick={() => setPromoteEventTarget(null)}
+          role="presentation"
+        >
+          <div
+            aria-label="Promote event details"
+            aria-modal="true"
+            className="bottom-sheet"
+            onClick={(e) => e.stopPropagation()}
+            role="dialog"
+          >
+            <div className="bottom-sheet-header">
+              <div>
+                <div className="section-eyebrow">BACKSTAGE PROMOTION · INR 499</div>
+                <h2>Promote “{promoteEventTarget.title}”</h2>
+              </div>
+              <button
+                aria-label="Close"
+                className="dialog-close"
+                onClick={() => setPromoteEventTarget(null)}
+                type="button"
+              >
+                ×
+              </button>
+            </div>
+            <p className="bottom-sheet-subtitle">
+              Boost your event across Backstage for 7 days and reach local members who match your community topics.
+            </p>
+            <ul className="promote-feature-list">
+              <li>
+                <strong>7-day Featured placement</strong>
+                <span>Pinned at the top of Backstage Discovery &amp; Feed with a Featured badge.</span>
+              </li>
+              <li>
+                <strong>Targeted email reach</strong>
+                <span>Sent via BCC to opted-in Backstage members in the same location who share your event’s topics.</span>
+              </li>
+              <li>
+                <strong>One-time INR 499</strong>
+                <span>Secure Razorpay checkout. Extends featured duration by 7 days if already active.</span>
+              </li>
+            </ul>
+            <div className="dialog-actions">
+              <button
+                className="button button-outline"
+                onClick={() => setPromoteEventTarget(null)}
+                type="button"
+              >
+                Cancel
+              </button>
+              <button
+                className="button button-dark"
+                disabled={busyAction === `promote-event:${eventIdentifier(promoteEventTarget)}`}
+                onClick={() => {
+                  const target = promoteEventTarget;
+                  setPromoteEventTarget(null);
+                  void promoteEvent(target);
+                }}
+                type="button"
+              >
+                {busyAction === `promote-event:${eventIdentifier(promoteEventTarget)}`
+                  ? "Opening checkout…"
+                  : "Proceed to payment · INR 499"}
+              </button>
+            </div>
+          </div>
+        </div>
       )}
     </div>
   );
@@ -2729,7 +2826,10 @@ function OverviewView({
         </div>
 
         {isLoadingEvents && (
-          <div className="loading-panel"><span className="button-spinner" />Finding events for you…</div>
+          <div className="loading-panel">
+            <span className="button-spinner" />
+            {feedTab === "for-you" ? "Finding events for you…" : "Loading events from your groups…"}
+          </div>
         )}
         {!isLoadingEvents && feedEvents.length > 0 && (
           <div className="home-event-grid">
@@ -2748,7 +2848,9 @@ function OverviewView({
           <div className="home-empty">
             <span aria-hidden="true"><Icon name="sparkles" size={22} /></span>
             <div>
-              <strong>              {feedTab === "for-you" ? "Your next event is out there." : "Your groups are just getting started."}</strong>
+              <strong>
+                {feedTab === "for-you" ? "Your next event is out there." : "Your groups are just getting started."}
+              </strong>
               <p>
                 {feedTab === "for-you"
                   ? "Search communities to discover events happening around shared interests."
@@ -3007,14 +3109,16 @@ function ExploreView({
         <label className="search-field">
           <span aria-hidden="true"><Icon name="search" size={18} /></span>
           <input
+            aria-label="Search communities"
             onChange={(event) => setSearch(event.target.value)}
-            placeholder="Search clubs"
+            placeholder="Search communities"
             value={search}
           />
         </label>
         <label className="filter-field">
           <span>Topic</span>
           <input
+            aria-label="Filter by topic"
             onChange={(event) => onTopicChange(event.target.value)}
             placeholder="e.g. design"
             value={topic}
@@ -3023,6 +3127,7 @@ function ExploreView({
         <label className="filter-field">
           <span>Location</span>
           <input
+            aria-label="Filter by location"
             onChange={(event) => onLocationChange(event.target.value)}
             placeholder="e.g. Bengaluru"
             value={location}
@@ -3071,6 +3176,7 @@ function MyClubsView({
   isLoadingEvents,
   eventsError,
   onCreateClub,
+  onCreateEvent,
   onExplore,
   onManageEvents,
   onOpenClub,
@@ -3092,6 +3198,7 @@ function MyClubsView({
   isLoadingEvents: boolean;
   eventsError: string;
   onCreateClub: () => void;
+  onCreateEvent: (club: Club) => void;
   onExplore: () => void;
   onManageEvents: (club: Club) => void;
   onOpenClub: (club: Club) => void;
@@ -3126,9 +3233,6 @@ function MyClubsView({
           <h1>Your clubs</h1>
           <p>Communities you’ve joined or started with your Backstage account.</p>
         </div>
-        <button className="button button-dark" onClick={onCreateClub} type="button">
-          <Icon name="plus" size={16} /> Start a club
-        </button>
       </div>
       <div className="my-clubs-tabs" role="tablist" aria-label="Club dashboard">
         <button
@@ -3138,7 +3242,7 @@ function MyClubsView({
           role="tab"
           type="button"
         >
-          My clubs
+          My Clubs <span className="my-clubs-tab-count">{clubs.length}</span>
         </button>
         <button
           aria-selected={activeTab === "events"}
@@ -3153,7 +3257,7 @@ function MyClubsView({
           role="tab"
           type="button"
         >
-          Manage events
+          Manage Events <span className="my-clubs-tab-count">{events.length}</span>
         </button>
       </div>
       {activeTab === "clubs" ? (
@@ -3187,28 +3291,39 @@ function MyClubsView({
               <h2>Manage your club events</h2>
               <p>Update event details, control visibility, promote events, and send certificates.</p>
             </div>
-            {manageableClubs.length > 1 && (
-              <label className="manage-events-club-select">
-                <span>Club</span>
-                <select
-                  onChange={(change) => {
-                    const club = manageableClubs.find(
-                      (item) => clubIdentifier(item) === change.target.value,
-                    );
-                    if (!club) return;
-                    setManagedClubId(clubIdentifier(club));
-                    onManageEvents(club);
-                  }}
-                  value={selectedManageClub ? clubIdentifier(selectedManageClub) : ""}
+            <div className="manage-events-toolbar-actions">
+              {manageableClubs.length > 1 && (
+                <label className="manage-events-club-select">
+                  <span>Club</span>
+                  <select
+                    onChange={(change) => {
+                      const club = manageableClubs.find(
+                        (item) => clubIdentifier(item) === change.target.value,
+                      );
+                      if (!club) return;
+                      setManagedClubId(clubIdentifier(club));
+                      onManageEvents(club);
+                    }}
+                    value={selectedManageClub ? clubIdentifier(selectedManageClub) : ""}
+                  >
+                    {manageableClubs.map((club) => (
+                      <option key={clubIdentifier(club)} value={clubIdentifier(club)}>
+                        {club.name}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              )}
+              {selectedManageClub && (
+                <button
+                  className="button button-dark"
+                  onClick={() => onCreateEvent(selectedManageClub)}
+                  type="button"
                 >
-                  {manageableClubs.map((club) => (
-                    <option key={clubIdentifier(club)} value={clubIdentifier(club)}>
-                      {club.name}
-                    </option>
-                  ))}
-                </select>
-              </label>
-            )}
+                  <Icon name="plus" size={15} /> Create event
+                </button>
+              )}
+            </div>
           </div>
           {isLoadingEvents ? (
             <div className="loading-panel"><span className="button-spinner" /> Loading club events…</div>
@@ -3303,7 +3418,7 @@ function ManagedEventCard({
   const isCancelled = event.status === "cancelled";
   const isArchived = Boolean(event.archivedAt);
   const isFeatured = Boolean(event.featuredUntil && new Date(event.featuredUntil) > new Date());
-  const canSendCertificate = event.status === "published" && (isPastEvent || isCancelled);
+  const canSendCertificate = event.status === "published";
   const canPromote = event.status === "published" && !isArchived && !isPastEvent;
   const canDelete = isPastEvent && (isArchived || isCancelled);
 
@@ -3424,7 +3539,7 @@ function ManagedEventCard({
         )}
         <button
           className="button button-outline cancel-ticket"
-          disabled={!canDelete || busyAction === `delete-event:${id}`}
+          disabled={busyAction === `delete-event:${id}`}
           onClick={onDelete}
           title={canDelete
             ? "Permanent deletion is also blocked while tickets, certificates, or promotions refer to this event."
@@ -3612,6 +3727,7 @@ function ClubView({
   savedEvents,
   publicMode,
   showCheckIn,
+  activeTicketByEventId,
 }: {
   busyAction: string;
   club: Club;
@@ -3640,6 +3756,7 @@ function ClubView({
   savedEvents: EventRecord[];
   publicMode: boolean;
   showCheckIn: boolean;
+  activeTicketByEventId?: Map<string, Ticket>;
 }) {
   const customization = club.pageCustomization;
   const accentColor = customization?.accentColor || "#527451";
@@ -3778,6 +3895,7 @@ function ClubView({
                 onCancel={() => onCancelEvent(event)}
                 onSave={() => onSaveEvent(event)}
                 isSaved={savedEvents.some((saved) => eventIdentifier(saved) === eventIdentifier(event))}
+                myTicket={activeTicketByEventId?.get(eventIdentifier(event))}
               />
             ))}
           </div>
@@ -4182,7 +4300,7 @@ function EventDetailView({
   const canRegister = event.status === "published" &&
     event.community?.status !== "archived" &&
     !event.archivedAt &&
-    (!event.startsAt || new Date(event.startsAt) > new Date());
+    (event.endsAt ? new Date(event.endsAt) > new Date() : (!event.startsAt || new Date(event.startsAt) > new Date()));
   const isPastEvent = Boolean(event.endsAt && new Date(event.endsAt) < new Date());
   const isFeatured = Boolean(event.featuredUntil && new Date(event.featuredUntil) > new Date());
   const hasManagementOptions = !publicMode && canManage && (!event.archivedAt || isPastEvent);
@@ -4476,7 +4594,7 @@ function EventDetailView({
           </div>
         </section>
       )}
-      {!publicMode && canRegister && !alreadyRegistered && !isPendingApproval && (
+      {!publicMode && !canManage && canRegister && !alreadyRegistered && !isPendingApproval && (
         <button
           className="button button-dark"
           disabled={busy}
@@ -4557,7 +4675,20 @@ function TicketDetailView({
       <div className="ticket-symbol"><Icon name="ticket" size={28} /></div>
       <div className="section-eyebrow">YOUR BACKSTAGE PASS</div>
       <h1>{eventTitle}</h1>
-      <p>{ticket.event?.startsAt ? formatDate(ticket.event.startsAt) : "Event details"}</p>
+      <dl className="ticket-detail-facts">
+        <div>
+          <dt>Event date</dt>
+          <dd>{ticket.event?.startsAt ? formatDate(ticket.event.startsAt) : "Not provided"}</dd>
+        </div>
+        <div>
+          <dt>Format</dt>
+          <dd>{ticket.event?.mode?.replace(/_/g, " ") || "Not provided"}</dd>
+        </div>
+        <div>
+          <dt>Location</dt>
+          <dd>{ticket.event?.locationOrUrl || "Not provided"}</dd>
+        </div>
+      </dl>
       <strong className="ticket-detail-code">{ticket.ticketCode}</strong>
       <span className={`ticket-status ${(ticket.status || "").toLowerCase()}`}>
         {ticketStatusLabel(ticket.status)}
@@ -4603,6 +4734,7 @@ function EventCard({
   onCancel,
   onSave,
   isSaved = false,
+  myTicket,
 }: {
   busy: boolean;
   event: EventRecord;
@@ -4614,13 +4746,19 @@ function EventCard({
   onCancel?: () => void;
   onSave?: () => void;
   isSaved?: boolean;
+  myTicket?: Ticket | null;
 }) {
   const paid = event.pricing?.type === "paid";
   const canRegister = event.status === "published" &&
     event.community?.status !== "archived" &&
     !event.archivedAt &&
-    (!event.startsAt || new Date(event.startsAt) > new Date());
+    (event.endsAt ? new Date(event.endsAt) > new Date() : (!event.startsAt || new Date(event.startsAt) > new Date()));
   const isFeatured = Boolean(event.featuredUntil && new Date(event.featuredUntil) > new Date());
+  const rsvpStatus = event.myRsvp?.status || myTicket?.status;
+  const ticketCode = event.myRsvp?.ticketCode || myTicket?.ticketCode;
+  const alreadyRegistered = rsvpStatus === "CONFIRMED" || rsvpStatus === "CHECKED_IN";
+  const isPendingApproval = rsvpStatus === "PENDING_APPROVAL";
+  const isPendingPayment = rsvpStatus === "PENDING_PAYMENT";
   return (
     <article className="event-card">
       {event.bannerFileName && (
@@ -4677,13 +4815,23 @@ function EventCard({
                 <Icon name="heart" size={15} filled={isSaved} />
               </button>
             )}
-            {!publicMode && canRegister && (
+            {!publicMode && alreadyRegistered && ticketCode && (
+              <Link className="button button-mini button-outline" href={`/tickets/${encodeURIComponent(ticketCode)}`}>
+                View ticket
+              </Link>
+            )}
+            {!publicMode && isPendingApproval && (
+              <span className="event-preview-approval">Pending approval</span>
+            )}
+            {!publicMode && !canManage && canRegister && !alreadyRegistered && !isPendingApproval && (
               <button className="button button-mini" disabled={busy} onClick={onRsvp} type="button">
                 {busy
                   ? "Please wait…"
-                  : event.inviteOnly
-                    ? "Request"
-                    : paid ? "Get ticket" : "RSVP"}
+                  : isPendingPayment
+                    ? "Complete payment"
+                    : event.inviteOnly
+                      ? "Request"
+                      : paid ? "Get ticket" : "RSVP"}
               </button>
             )}
             {canManage && (
@@ -4739,28 +4887,36 @@ function TicketsView({
           {tickets.map((ticket) => {
             const title = ticket.event?.title || ticket.eventTitle || "Backstage event";
             return (
-              <article className="ticket-card" key={ticket.ticketCode}>
-                <div className="ticket-symbol"><Icon name="ticket" size={21} /></div>
-                <div className="ticket-details">
-                  <span className="section-eyebrow">BACKSTAGE TICKET</span>
-                  <h3>
-                    <Link href={`/tickets/${encodeURIComponent(ticket.ticketCode)}`}>
-                      {title}
-                    </Link>
-                  </h3>
-                  <p>
-                    {ticket.event?.startsAt ? formatDate(ticket.event.startsAt) : "Event details"}
-                    <span className="ticket-code"> · {ticket.ticketCode}</span>
-                  </p>
-                </div>
-                <span className={`ticket-status ${(ticket.status || "").toLowerCase()}`}>
-                  {ticketStatusLabel(ticket.status)}
-                </span>
+              <article
+                className="ticket-card"
+                key={ticket.ticketCode}
+              >
+                <Link
+                  aria-label={`Open ticket details for ${title}`}
+                  className="ticket-card-main"
+                  href={`/tickets/${encodeURIComponent(ticket.ticketCode)}`}
+                >
+                  <div className="ticket-symbol"><Icon name="ticket" size={21} /></div>
+                  <div className="ticket-details">
+                    <span className="section-eyebrow">BACKSTAGE TICKET</span>
+                    <h3>{title}</h3>
+                    <p>
+                      {ticket.event?.startsAt ? formatDate(ticket.event.startsAt) : "Event details"}
+                      <span className="ticket-code"> · {ticket.ticketCode}</span>
+                    </p>
+                  </div>
+                  <span className={`ticket-status ${(ticket.status || "").toLowerCase()}`}>
+                    {ticketStatusLabel(ticket.status)}
+                  </span>
+                </Link>
                 {["PENDING_APPROVAL", "PENDING_PAYMENT", "CONFIRMED"].includes(ticket.status || "") && (
                   <button
                     className="text-button cancel-ticket"
                     disabled={busyAction === `cancel:${ticket.ticketCode}`}
-                    onClick={() => onCancel(ticket)}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      onCancel(ticket);
+                    }}
                     type="button"
                   >
                     {busyAction === `cancel:${ticket.ticketCode}` ? "Cancelling…" : "Cancel"}
@@ -4873,18 +5029,6 @@ function AccountView({
             </button>
           </div>
         )}
-        <div className="account-promotion-preference">
-          <label className="inline-checkbox">
-            <input
-              checked={account?.promotionEmailOptIn === true}
-              disabled={isSavingPromotionPreference}
-              onChange={(event) => onPromotionEmailPreferenceChange(event.target.checked)}
-              type="checkbox"
-            />
-            <span>Send me Backstage event promotions that match my community interests and location.</span>
-          </label>
-          <p>Emails are only sent with your consent when you’re a member of an active community matching the event’s topics and location. You can opt out here anytime.</p>
-        </div>
         <div className="account-plan-foot">
           <div className="hosted-clubs-stats">
             <div className="stat-item">
@@ -4948,6 +5092,36 @@ function AccountView({
           Need more room to grow? Backstage Pro is available through SoftBridge Elite+ or
           an individual Backstage subscription.
         </p>
+      </div>
+      <div className="account-promotion-preference">
+        <div className="promotion-preference-copy">
+          <span className="promotion-preference-icon">
+            <Icon name="bell" size={18} />
+          </span>
+          <div>
+            <span className="section-eyebrow">PERSONALIZED EVENT UPDATES</span>
+            <strong id="promotion-preference-label">
+              Send me Backstage event promotions that match my community interests and location.
+            </strong>
+            <p>
+              Emails are only sent with your consent when you’re a member of an active community matching the event’s topics and location. You can opt out here anytime.
+            </p>
+          </div>
+        </div>
+        <label className="promotion-preference-switch">
+          <input
+            aria-checked={account?.promotionEmailOptIn !== false}
+            aria-labelledby="promotion-preference-label"
+            checked={account?.promotionEmailOptIn !== false}
+            disabled={isSavingPromotionPreference}
+            onChange={(event) => onPromotionEmailPreferenceChange(event.target.checked)}
+            role="switch"
+            type="checkbox"
+          />
+          <span aria-hidden="true" className="promotion-preference-switch-track">
+            <span />
+          </span>
+        </label>
       </div>
     </>
   );
@@ -5722,26 +5896,39 @@ function getCertificatePositions(templateNumber: number) {
   return certificatePositionGroups[Math.floor((templateNumber - 1) / 2)];
 }
 
-async function drawCertificateName(
-  canvas: HTMLCanvasElement,
-  templateNumber: number,
-  recipientName: string,
-  position: readonly [number, number],
-) {
+const certificateImageCache = new Map<number, HTMLImageElement>();
+
+async function loadCertificateTemplateImage(templateNumber: number): Promise<HTMLImageElement> {
+  const cached = certificateImageCache.get(templateNumber);
+  if (cached && cached.complete && cached.naturalWidth > 0) return cached;
   const image = new window.Image();
   image.src = `/certificates/${templateNumber}.png`;
   await new Promise<void>((resolve, reject) => {
     image.onload = () => resolve();
     image.onerror = () => reject(new Error("Could not load the selected certificate template."));
   });
+  certificateImageCache.set(templateNumber, image);
+  return image;
+}
+
+async function drawCertificateName(
+  canvas: HTMLCanvasElement,
+  templateNumber: number,
+  recipientName: string,
+  position: readonly [number, number],
+  normalizedPosition?: { x: number; y: number },
+) {
+  const image = await loadCertificateTemplateImage(templateNumber);
   canvas.width = image.naturalWidth;
   canvas.height = image.naturalHeight;
   const context = canvas.getContext("2d");
   if (!context) throw new Error("Certificate preview is unavailable in this browser.");
   context.drawImage(image, 0, 0);
-  const [x, y] = position;
-  const maxWidth = Math.max(100, Math.min(1280, 2 * Math.min(x, canvas.width - x) - 32));
-  const fontSize = Math.max(20, Math.min(64, maxWidth / (Math.max(recipientName.length, 1) * 0.65)));
+  const x = normalizedPosition ? normalizedPosition.x * canvas.width : position[0];
+  const y = normalizedPosition ? normalizedPosition.y * canvas.height : position[1];
+  const maxWidth = Math.max(240, canvas.width * 0.72);
+  const baseFontSize = Math.round(canvas.width * 0.044);
+  const fontSize = Math.max(36, Math.min(82, Math.min(baseFontSize, maxWidth / (Math.max(recipientName.length, 1) * 0.55))));
   context.font = `bold ${fontSize}px Georgia, serif`;
   context.textAlign = "center";
   context.textBaseline = "middle";
@@ -5774,6 +5961,12 @@ function CertificateDialog({
   const positions = getCertificatePositions(templateNumber);
   const selectedPosition = positions[positionIndex] || positions[0];
 
+  const [sendMode, setSendMode] = useState<"all" | "checked-in" | "specific">("specific");
+  const [rsvpList, setRsvpList] = useState<Array<{ ticketCode: string; status?: string; attendee?: { name?: string; email?: string } }>>([]);
+  const [rsvpSearch, setRsvpSearch] = useState("");
+  const [customPos, setCustomPos] = useState<{ x: number; y: number }>({ x: 0.5, y: 0.52 });
+  const [sendProgress, setSendProgress] = useState<{ sent: number; total: number } | null>(null);
+
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
@@ -5782,8 +5975,9 @@ function CertificateDialog({
     void drawCertificateName(
       previewCanvas,
       templateNumber,
-      recipientName.trim(),
+      sendMode === "all" ? "Attendee Name" : recipientName.trim(),
       selectedPosition,
+      customPos,
     )
       .then(() => {
         if (!active || !canvasRef.current) return;
@@ -5799,7 +5993,7 @@ function CertificateDialog({
     return () => {
       active = false;
     };
-  }, [recipientName, selectedPosition, templateNumber]);
+  }, [customPos, recipientName, selectedPosition, sendMode, templateNumber]);
 
   async function submit(eventForm: React.FormEvent<HTMLFormElement>) {
     eventForm.preventDefault();
@@ -5809,7 +6003,7 @@ function CertificateDialog({
       let certificateId = savedCertificateId;
       if (!certificateId) {
         const canvas = document.createElement("canvas");
-        await drawCertificateName(canvas, templateNumber, recipientName.trim(), selectedPosition);
+        await drawCertificateName(canvas, templateNumber, recipientName.trim(), selectedPosition, customPos);
         const imageBlob = await new Promise<Blob>((resolve, reject) => {
           canvas.toBlob(
             (blob) => blob ? resolve(blob) : reject(new Error("Could not compress the certificate image.")),
@@ -5856,77 +6050,259 @@ function CertificateDialog({
     }
   }
 
+  useEffect(() => {
+    let active = true;
+    const eid = eventIdentifier(event);
+    if (!eid) return;
+    void backstageRequest<JsonRecord>(`/backstage/events/${encodeURIComponent(eid)}/rsvps`, token)
+      .then((res) => {
+        if (!active) return;
+        const list = responseList<{ ticketCode: string; status?: string; attendee?: { name?: string; email?: string } }>(res, "rsvps");
+        setRsvpList(list.filter((r) => ["CONFIRMED", "CHECKED_IN"].includes(r.status || "")));
+      })
+      .catch(() => {});
+    return () => { active = false; };
+  }, [event, token]);
+
+  const filteredRsvps = rsvpList.filter((r) => {
+    const q = rsvpSearch.trim().toLowerCase();
+    if (!q) return true;
+    return (r.attendee?.name || "").toLowerCase().includes(q) || (r.attendee?.email || "").toLowerCase().includes(q);
+  });
+
+  function nearestAllowedPosition(nx: number, ny: number): readonly [number, number] {
+    const canvas = canvasRef.current;
+    const w = canvas?.width || 1200;
+    const h = canvas?.height || 850;
+    const px = nx * w;
+    const py = ny * h;
+    let best: readonly [number, number] = positions[0] || [600, 425];
+    let bestDist = Infinity;
+    for (const pos of positions) {
+      const d = Math.hypot(pos[0] - px, pos[1] - py);
+      if (d < bestDist) {
+        bestDist = d;
+        best = pos;
+      }
+    }
+    return best;
+  }
+
   return (
     <Dialog className="certificate-dialog" title="Send event certificate" onClose={onClose}>
       <p className="dialog-intro">
-        Preview the personalized certificate before sending. The compressed image is stored on the SoftBridge CDN; the email To field receives only a verification link, not an attachment.
+        Choose a template, click or drag the dotted box on the certificate to place the name, and send to all RSVPs or a specific attendee.
       </p>
-      <form className="dialog-form" onSubmit={submit}>
-        <div className="certificate-preview-wrap">
+      <form className="dialog-form" onSubmit={async (e) => {
+        if (sendMode === "all" || sendMode === "checked-in") {
+          e.preventDefault();
+          const targets = sendMode === "checked-in"
+            ? rsvpList.filter((r) => r.status === "CHECKED_IN")
+            : rsvpList;
+          if (!targets.length) {
+            setErrorMessage(sendMode === "checked-in"
+              ? "No checked-in attendees found for this event."
+              : "No confirmed RSVPs found for this event.");
+            return;
+          }
+          setIsBusy(true);
+          setErrorMessage("");
+          setSendProgress({ sent: 0, total: targets.length });
+          try {
+            const [snapX, snapY] = nearestAllowedPosition(customPos.x, customPos.y);
+            let sentCount = 0;
+            for (const r of targets) {
+              const name = r.attendee?.name || "Attendee";
+              const email = r.attendee?.email;
+              if (!email) continue;
+              const canvas = canvasRef.current;
+              if (!canvas) throw new Error("Certificate preview is unavailable.");
+              await drawCertificateName(canvas, templateNumber, name, [snapX, snapY], customPos);
+              const imageBlob = await new Promise<Blob>((resolve, reject) => {
+                canvas.toBlob((blob) => blob ? resolve(blob) : reject(new Error("Could not compress certificate.")), "image/jpeg", 0.72);
+              });
+              const imageFile = new File([imageBlob], `certificate-${eventIdentifier(event)}.jpg`, { type: "image/jpeg" });
+              const imageFileName = await uploadCdnImage(imageFile, token);
+              const createdResponse = await backstageRequest<JsonRecord>("/backstage/certificates", token, {
+                method: "POST",
+                body: JSON.stringify({
+                  eventId: eventIdentifier(event),
+                  recipientName: name,
+                  recipientEmail: email,
+                  imageFileName,
+                  templateNumber,
+                  positionX: snapX,
+                  positionY: snapY,
+                }),
+              });
+              const cert = responseEntity<{ id?: string }>(createdResponse, "certificate");
+              if (cert?.id) {
+                await backstageRequest<JsonRecord>(`/backstage/certificates/${encodeURIComponent(cert.id)}/send`, token, {
+                  method: "POST",
+                  body: JSON.stringify({}),
+                });
+              }
+              sentCount += 1;
+              setSendProgress({ sent: sentCount, total: targets.length });
+            }
+            onSent();
+          } catch (error) {
+            setErrorMessage(getErrorMessage(error));
+          } finally {
+            setIsBusy(false);
+            setSendProgress(null);
+          }
+          return;
+        }
+        await submit(e);
+      }}>
+        <div
+          className="certificate-preview-wrap"
+          onClick={(e) => {
+            if (savedCertificateId) return;
+            const rect = e.currentTarget.getBoundingClientRect();
+            const nx = Math.max(0.1, Math.min(0.9, (e.clientX - rect.left) / rect.width));
+            const ny = Math.max(0.1, Math.min(0.9, (e.clientY - rect.top) / rect.height));
+            setCustomPos({ x: nx, y: ny });
+            const [snapX, snapY] = nearestAllowedPosition(nx, ny);
+            const idx = positions.findIndex(([px, py]) => px === snapX && py === snapY);
+            if (idx >= 0) setPositionIndex(idx);
+          }}
+          style={{ position: "relative", cursor: savedCertificateId ? "default" : "crosshair" }}
+        >
           <canvas
             aria-label={`Certificate preview for ${recipientName || "recipient name"}`}
             className="certificate-preview-canvas"
             ref={canvasRef}
           />
+          {!savedCertificateId && (
+            <div
+              className="certificate-dotted-box"
+              style={{
+                left: `${customPos.x * 100}%`,
+                top: `${customPos.y * 100}%`,
+              }}
+              title="Click anywhere on the certificate to place the name"
+            />
+          )}
         </div>
-        <div className="dialog-field-grid">
-          <label>
-            Certificate template
-            <select
+        <div className="certificate-template-grid" role="radiogroup" aria-label="Certificate templates">
+          {Array.from({ length: 8 }, (_, index) => index + 1).map((number) => (
+            <button
+              key={number}
+              type="button"
               disabled={Boolean(savedCertificateId)}
-              onChange={(change) => {
-                setTemplateNumber(Number(change.target.value));
+              className={`certificate-template-thumb ${templateNumber === number ? "is-selected" : ""}`}
+              onClick={() => {
+                setTemplateNumber(number);
                 setPositionIndex(0);
               }}
-              value={templateNumber}
             >
-              {Array.from({ length: 8 }, (_, index) => index + 1).map((number) => (
-                <option key={number} value={number}>Template {number}</option>
-              ))}
-            </select>
-          </label>
-          <label>
-            Name position
-            <select
-              disabled={Boolean(savedCertificateId)}
-              onChange={(change) => setPositionIndex(Number(change.target.value))}
-              value={positionIndex}
-            >
-              {positions.map(([x, y], index) => (
-                <option key={`${x}-${y}`} value={index}>Position {index + 1} ({x}, {y})</option>
-              ))}
-            </select>
-          </label>
+              <img src={`/certificates/${number}.png`} alt={`Template ${number}`} />
+              <span>#{number}</span>
+            </button>
+          ))}
         </div>
-        <label>
-          Recipient name
-          <input
-            disabled={Boolean(savedCertificateId)}
-            maxLength={120}
-            onChange={(change) => setRecipientName(change.target.value)}
-            required
-            value={recipientName}
-          />
-        </label>
-        <label>
-          To
-          <input
-            autoComplete="email"
-            disabled={Boolean(savedCertificateId)}
-            onChange={(change) => setRecipientEmail(change.target.value)}
-            required
-            type="email"
-            value={recipientEmail}
-          />
-        </label>
+        <div className="certificate-send-mode">
+          <span>Send to</span>
+          <div className="certificate-mode-tabs">
+            <button
+              type="button"
+              className={`button button-mini ${sendMode === "all" ? "button-dark" : "button-outline"}`}
+              onClick={() => setSendMode("all")}
+            >
+              All RSVPs ({rsvpList.length})
+            </button>
+            <button
+              type="button"
+              className={`button button-mini ${sendMode === "checked-in" ? "button-dark" : "button-outline"}`}
+              onClick={() => setSendMode("checked-in")}
+            >
+              Checked-in ({rsvpList.filter((r) => r.status === "CHECKED_IN").length})
+            </button>
+            <button
+              type="button"
+              className={`button button-mini ${sendMode === "specific" ? "button-dark" : "button-outline"}`}
+              onClick={() => setSendMode("specific")}
+            >
+              Specific
+            </button>
+          </div>
+        </div>
+        {sendMode === "specific" && (
+          <>
+            {rsvpList.length > 0 && (
+              <div className="certificate-rsvp-picker">
+                <input
+                  type="search"
+                  placeholder="Search event RSVPs by name or email…"
+                  value={rsvpSearch}
+                  onChange={(e) => setRsvpSearch(e.target.value)}
+                />
+                <div className="certificate-rsvp-list">
+                  {filteredRsvps.slice(0, 8).map((r) => (
+                    <button
+                      key={r.ticketCode}
+                      type="button"
+                      className={`certificate-rsvp-item ${recipientEmail === r.attendee?.email ? "is-selected" : ""}`}
+                      onClick={() => {
+                        setRecipientName(r.attendee?.name || "");
+                        setRecipientEmail(r.attendee?.email || "");
+                      }}
+                    >
+                      <strong>{r.attendee?.name || "Attendee"}</strong>
+                      <span>{r.attendee?.email || r.ticketCode}</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+            <label>
+              Recipient name
+              <input
+                disabled={Boolean(savedCertificateId)}
+                maxLength={120}
+                onChange={(change) => setRecipientName(change.target.value)}
+                required
+                value={recipientName}
+              />
+            </label>
+            <label>
+              To (Email)
+              <input
+                autoComplete="email"
+                disabled={Boolean(savedCertificateId)}
+                onChange={(change) => setRecipientEmail(change.target.value)}
+                required
+                type="email"
+                value={recipientEmail}
+              />
+            </label>
+          </>
+        )}
         {savedCertificateId && (
           <p className="field-hint">Certificate saved. Retry will resend the verification link to the same recipient.</p>
         )}
         {errorMessage && <p className="form-error" role="alert">{errorMessage}</p>}
         <div className="dialog-actions">
           <button className="button button-outline" disabled={isBusy} onClick={onClose} type="button">Cancel</button>
-          <button className="button button-dark" disabled={isBusy || !recipientName.trim() || !recipientEmail.trim()} type="submit">
-            {isBusy ? "Saving and sending…" : savedCertificateId ? "Retry email" : "Send certificate"}
+          <button
+            className="button button-dark"
+            disabled={isBusy || (sendMode === "all"
+              ? rsvpList.length === 0
+              : sendMode === "checked-in"
+                ? rsvpList.filter((r) => r.status === "CHECKED_IN").length === 0
+                : (!recipientName.trim() || !recipientEmail.trim()))}
+            type="submit"
+          >
+            {isBusy && <span className="button-spinner" style={{ marginRight: 8 }} />}
+            {isBusy
+              ? sendProgress
+                ? `Sending ${sendProgress.sent} / ${sendProgress.total}…`
+                : "Saving and sending…"
+              : savedCertificateId
+                ? "Retry email"
+                : "Send certificate"}
           </button>
         </div>
       </form>
@@ -6054,6 +6430,14 @@ function Dialog({
   onClose: () => void;
   title: string;
 }) {
+  useEffect(() => {
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape") onClose();
+    }
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [onClose]);
+
   return (
     <div
       className={`dialog-backdrop ${className ? `${className}-backdrop` : ""}`}
@@ -6065,6 +6449,7 @@ function Dialog({
         aria-labelledby="dialog-title"
         aria-modal="true"
         className={`dialog-card ${className}`}
+        onMouseDown={(event) => event.stopPropagation()}
         role="dialog"
       >
         <div className="dialog-heading">
@@ -6072,7 +6457,16 @@ function Dialog({
             <div className="section-eyebrow">BACKSTAGE</div>
             <h2 id="dialog-title">{title}</h2>
           </div>
-          <button aria-label="Close dialog" className="dialog-close" onClick={onClose} type="button">
+          <button
+            aria-label="Close dialog"
+            className="dialog-close"
+            onClick={(event) => {
+              event.preventDefault();
+              event.stopPropagation();
+              onClose();
+            }}
+            type="button"
+          >
             <Icon name="close" size={16} />
           </button>
         </div>

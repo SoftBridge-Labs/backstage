@@ -1,7 +1,9 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import { useEffect, useState } from "react";
+import "./styles/dialogs.css";
 import {
   cdnFileUrl,
   responseEntity,
@@ -90,6 +92,26 @@ export default function CertificateVerification({
 
   const imageUrl = cdnFileUrl(certificate.imageFileName);
   const recipientName = certificate.recipientName;
+  async function downloadCertificate() {
+    if (!imageUrl) return;
+    setShareMessage("");
+    try {
+      const response = await fetch(imageUrl);
+      if (!response.ok) throw new Error("Could not download certificate image.");
+      const blob = await response.blob();
+      const objectUrl = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = objectUrl;
+      link.download = `certificate-${certificateId || "backstage"}.jpg`;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      URL.revokeObjectURL(objectUrl);
+    } catch {
+      setShareMessage("Could not download the certificate image. Please try again.");
+    }
+  }
+
   async function shareCertificate() {
     setShareMessage("");
     try {
@@ -132,15 +154,17 @@ export default function CertificateVerification({
           <div><dt>Event date</dt><dd>{displayDate(certificate.event.startsAt)}</dd></div>
           <div><dt>Location</dt><dd>{certificate.event.locationOrUrl || certificate.community.location || "Not provided"}</dd></div>
           <div><dt>Issued</dt><dd>{displayDate(certificate.issuedAt)}</dd></div>
-          <div><dt>Certificate template</dt><dd>{certificate.templateNumber}</dd></div>
         </dl>
         <div className="certificate-verify-actions">
           <button className="button button-outline" onClick={() => void shareCertificate()} type="button">
             Share certificate
           </button>
-          <a className="button button-dark" download href={imageUrl} rel="noreferrer" target="_blank">
+          <button className="button button-dark" onClick={() => void downloadCertificate()} type="button">
             Download certificate
-          </a>
+          </button>
+          <Link className="button button-outline" href="/">
+            Host your event on Backstage
+          </Link>
         </div>
         {shareMessage && <p className="field-hint" role="status">{shareMessage}</p>}
       </article>
