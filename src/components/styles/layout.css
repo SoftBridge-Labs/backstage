@@ -38,3 +38,535 @@
   animation: backstage-spin 0.7s linear infinite;
   vertical-align: middle;
 }
+
+/* Mobile PWA-style bottom navigation using exact .workspace* selectors */
+@media (max-width: 768px) {
+  .workspace {
+    grid-template-columns: 1fr !important;
+    min-height: 100dvh;
+  }
+
+  .workspace-sidebar {
+    position: fixed !important;
+    bottom: 0 !important;
+    left: 0 !important;
+    right: 0 !important;
+    top: auto !important;
+    width: 100% !important;
+    height: auto !important;
+    z-index: 900 !important;
+    background: rgba(255, 255, 255, 0.96) !important;
+    backdrop-filter: blur(12px);
+    border-top: 1px solid rgba(25, 31, 24, 0.12) !important;
+    border-right: none !important;
+    padding: 6px max(4px, env(safe-area-inset-left))
+      calc(6px + env(safe-area-inset-bottom))
+      max(4px, env(safe-area-inset-right)) !important;
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+  }
+
+  .workspace-sidebar .workspace-brand,
+  .workspace-sidebar .sidebar-brand,
+  .workspace-sidebar .sidebar-promo,
+  .workspace-sidebar .sidebar-profile,
+  .workspace-sidebar .sidebar-section-label {
+    display: none !important;
+  }
+
+  .workspace .workspace-nav {
+    display: flex !important;
+    flex-direction: row !important;
+    justify-content: space-around !important;
+    align-items: center !important;
+    width: 100% !important;
+    overflow: visible !important;
+    gap: 2px !important;
+    padding: 0 !important;
+  }
+
+  .workspace .workspace-nav a,
+  .workspace .workspace-nav button {
+    flex: 1 1 0 !important;
+    min-width: 0 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 3px !important;
+    padding: 6px 2px !important;
+    font-size: 0.68rem !important;
+    line-height: 1.1 !important;
+    text-align: center !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+  }
+
+  .workspace-sidebar.is-public .workspace-nav {
+    width: auto !important;
+    flex: 1 1 0;
+  }
+
+  .workspace-sidebar.is-public .sidebar-profile {
+    display: flex !important;
+    width: auto;
+    flex: 0 0 auto;
+    margin: 0;
+    padding: 0 6px 0 2px;
+    border: 0;
+  }
+
+  .workspace-sidebar.is-public .public-signin-link {
+    max-width: 40vw;
+    overflow: hidden;
+    padding: 8px 4px;
+    font-size: 0.72rem;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .workspace .workspace-nav-item.is-active::before {
+    top: auto !important;
+    right: 5px !important;
+    bottom: 2px !important;
+    left: 5px !important;
+    width: auto !important;
+    height: 2px !important;
+  }
+
+  .workspace-topbar {
+    position: sticky !important;
+    top: 0 !important;
+    z-index: 20 !important;
+    gap: 10px;
+    padding-right: max(14px, env(safe-area-inset-right));
+    padding-left: max(14px, env(safe-area-inset-left));
+  }
+
+  .topbar-breadcrumb {
+    min-width: 0;
+    flex: 1 1 auto;
+  }
+
+  .topbar-breadcrumb strong {
+    min-width: 0;
+  }
+
+  .workspace-top-actions {
+    min-width: 0;
+    flex: 0 0 auto;
+  }
+
+  .workspace-main,
+  .workspace-content {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .workspace-content {
+    width: 100%;
+    padding-bottom: calc(92px + env(safe-area-inset-bottom)) !important;
+  }
+
+  .workspace-content :is(
+    .page-heading-row,
+    .section-heading,
+    .results-heading,
+    .event-card,
+    .ticket-card,
+    .home-discovery,
+    .club-hero,
+    .account-card-header,
+    .account-plan-row,
+    .usage-community-heading
+  ) {
+    min-width: 0;
+  }
+
+  .workspace-content :is(img, video, iframe) {
+    max-width: 100%;
+  }
+}
+
+.nav-label-mobile {
+  display: none;
+}
+
+@media (max-width: 768px) {
+  .workspace-sidebar {
+    padding-top: 7px !important;
+    padding-bottom: calc(7px + env(safe-area-inset-bottom)) !important;
+  }
+
+  .workspace .workspace-nav {
+    gap: 4px !important;
+  }
+
+  .workspace .workspace-nav a,
+  .workspace .workspace-nav button {
+    min-height: 56px !important;
+    gap: 4px !important;
+    padding: 6px 2px !important;
+    border-radius: 12px !important;
+    font-size: 10px !important;
+    line-height: 1.15 !important;
+    white-space: normal !important;
+    overflow: visible !important;
+    text-overflow: clip !important;
+  }
+
+  .workspace .workspace-nav-item .nav-label-full {
+    display: none !important;
+  }
+
+  .workspace .workspace-nav-item .nav-label-mobile {
+    display: block !important;
+    overflow: visible;
+    font-size: 10px;
+    line-height: 1.1;
+    white-space: nowrap;
+  }
+
+  .workspace .workspace-nav-item .nav-icon {
+    display: grid;
+    width: 22px;
+    height: 21px;
+    place-items: center;
+    margin: 0;
+  }
+
+  .workspace .workspace-nav-item.is-active {
+    background: #eaf0e7 !important;
+    color: #2f503c !important;
+  }
+
+  .workspace .workspace-nav-item.is-active::before {
+    display: none !important;
+  }
+
+  .workspace-sidebar.is-public .workspace-nav {
+    flex: 1 1 0;
+  }
+
+  .workspace-sidebar.is-public .public-signin-link {
+    max-width: 40vw;
+    padding: 9px 5px;
+    font-size: 11px;
+  }
+
+  .workspace-topbar {
+    min-height: 54px;
+    gap: 8px;
+    padding-right: max(12px, env(safe-area-inset-right));
+    padding-left: max(12px, env(safe-area-inset-left));
+  }
+
+  .topbar-breadcrumb {
+    gap: 5px;
+    font-size: 10px;
+  }
+
+  .topbar-breadcrumb strong {
+    max-width: none;
+    flex: 1 1 auto;
+    font-size: 11px;
+    text-overflow: ellipsis;
+  }
+
+  .workspace-topbar .button-small {
+    min-height: 36px !important;
+    gap: 5px;
+    padding: 0 9px !important;
+    font-size: 11px !important;
+    white-space: nowrap;
+  }
+
+  .workspace-topbar .button-small svg {
+    flex: 0 0 auto;
+  }
+
+  .workspace-content {
+    padding: 19px 14px calc(100px + env(safe-area-inset-bottom)) !important;
+  }
+
+  .workspace-content .page-heading-row {
+    margin: 0 0 16px;
+  }
+
+  .workspace-content .page-heading-row h1 {
+    margin: 8px 0 6px;
+    font-size: clamp(28px, 8vw, 34px);
+    line-height: 1.08;
+  }
+
+  .workspace-content .page-heading-row p {
+    margin-top: 6px;
+    font-size: 14px;
+    line-height: 1.5;
+  }
+
+  .workspace-content .section-eyebrow {
+    font-size: 9px;
+    letter-spacing: 0.13em;
+  }
+
+  .workspace-content .club-search {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+    margin-bottom: 18px;
+    padding: 10px;
+    border-radius: 16px;
+  }
+
+  .workspace-content .club-search .search-field,
+  .workspace-content .club-search .filter-field {
+    min-height: 50px;
+    padding: 6px 11px;
+    border-radius: 10px;
+  }
+
+  .workspace-content .club-search .search-field input,
+  .workspace-content .club-search .filter-field input {
+    min-height: 0 !important;
+    padding: 2px 0 !important;
+    font-size: 16px;
+  }
+
+  .workspace-content .club-search .filter-field span {
+    font-size: 10px;
+  }
+
+  .workspace-content .club-search > .button {
+    min-height: 42px;
+    width: 100%;
+  }
+
+  .workspace-content .results-heading {
+    flex-wrap: wrap;
+    gap: 3px 8px;
+    margin-bottom: 10px;
+  }
+
+  .workspace-content .results-heading strong {
+    font-size: 12px;
+  }
+
+  .workspace-content .results-heading span {
+    font-size: 11px;
+  }
+
+  .workspace-content .club-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+
+  .workspace-content .club-card {
+    min-width: 0;
+  }
+
+  .workspace-content .club-card-art {
+    height: 118px;
+  }
+
+  .workspace-content .home-search {
+    gap: 7px;
+    margin-bottom: 21px;
+  }
+
+  .workspace-content .home-search > label {
+    font-size: 12px;
+  }
+
+  .workspace-content .home-search-controls {
+    display: grid;
+    grid-template-columns: 20px minmax(0, 1fr) auto;
+    min-height: 50px;
+    gap: 7px;
+    padding: 5px 8px;
+  }
+
+  .workspace-content .home-search-controls > span {
+    grid-column: 1;
+    grid-row: 1;
+    display: grid;
+    place-items: center;
+  }
+
+  .workspace-content .home-search-controls input {
+    grid-column: 2;
+    grid-row: 1;
+    min-width: 0;
+    min-height: 40px;
+    padding: 0;
+    font-size: 14px;
+  }
+
+  .workspace-content .home-search-controls .button {
+    grid-column: 3;
+    grid-row: 1;
+    width: auto;
+    min-height: 38px;
+    padding: 0 10px;
+    font-size: 12px;
+  }
+
+  .workspace-content .home-feed-heading {
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+
+  .workspace-content .home-feed-heading h1 {
+    margin: 7px 0;
+    font-size: clamp(29px, 8vw, 36px);
+  }
+
+  .workspace-content .home-feed-heading p {
+    font-size: 14px;
+  }
+
+  .workspace-content .home-feed-heading > .button {
+    min-height: 40px;
+  }
+
+  .workspace-content .home-feed-tabs {
+    gap: 16px;
+    margin-bottom: 14px;
+  }
+
+  .workspace-content .home-feed-tabs button {
+    min-height: 40px;
+    font-size: 13px;
+  }
+
+  .workspace-content .home-event-grid,
+  .workspace-content .home-discovery-rail {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .workspace-content .empty-panel-large {
+    min-height: 0;
+    margin-top: 16px;
+    padding: 16px;
+    gap: 12px;
+  }
+
+  .workspace-content .empty-panel-large .empty-illustration {
+    width: 40px;
+    height: 40px;
+  }
+
+  .workspace-content .empty-panel-large p {
+    font-size: 13px;
+    line-height: 1.5;
+  }
+
+  .workspace-content .account-card-header {
+    display: grid;
+    grid-template-columns: 52px minmax(0, 1fr);
+    gap: 10px 12px;
+    padding: 16px;
+  }
+
+  .workspace-content .account-card-header > div {
+    min-width: 0;
+  }
+
+  .workspace-content .account-card-header h2 {
+    font-size: 19px;
+    overflow-wrap: anywhere;
+  }
+
+  .workspace-content .account-card-header p {
+    font-size: 12px;
+    overflow-wrap: anywhere;
+  }
+
+  .workspace-content .account-connected {
+    grid-column: 1 / -1;
+    justify-self: start;
+    margin: 0;
+    font-size: 9px;
+  }
+
+  .workspace-content .account-plan-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 10px;
+    padding: 16px;
+  }
+
+  .workspace-content .account-plan-row > div {
+    min-width: 0;
+  }
+
+  .workspace-content .account-plan-row h3 {
+    font-size: 21px;
+    overflow-wrap: anywhere;
+  }
+
+  .workspace-content .account-plan-row p {
+    font-size: 13px;
+    line-height: 1.5;
+  }
+
+  .workspace-content .account-plan-foot {
+    gap: 10px;
+    padding: 14px 16px;
+  }
+
+  .workspace-content .account-plan-foot button {
+    margin-left: auto;
+  }
+
+  .workspace-content .account-promotion-preference {
+    margin: 0 10px 12px;
+  }
+
+  .workspace-content .ticket-card {
+    align-items: flex-start;
+  }
+
+  .workspace-content .event-card {
+    min-width: 0;
+  }
+
+  .workspace-content .section-heading {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .workspace-content .managed-event-actions,
+  .workspace-content .manage-events-toolbar-actions {
+    width: 100%;
+    justify-content: flex-start;
+  }
+}
+
+@media (min-width: 360px) and (max-width: 600px) {
+  .workspace-content .club-search {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .workspace-content .club-search .search-field,
+  .workspace-content .club-search > .button {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 340px) {
+  .topbar-breadcrumb > span {
+    display: none;
+  }
+
+  .topbar-breadcrumb strong {
+    max-width: 100%;
+  }
+
+  .workspace-topbar .button-small {
+    padding-right: 7px !important;
+    padding-left: 7px !important;
+    font-size: 10px !important;
+  }
+}

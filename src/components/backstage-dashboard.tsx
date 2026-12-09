@@ -252,12 +252,18 @@ function ticketStatusLabel(status?: string): string {
   }
 }
 
-const navigation: { id: Exclude<View, "club" | "event" | "ticket" | "new-club" | "new-event" | "edit-club" | "edit-event" | "manage-event" | "members" | "analytics" | "broadcast" | "invite" | "check-in">; label: string; icon: IconName; href: string }[] = [
-  { id: "overview", label: "Overview", icon: "home", href: "/dashboard" },
-  { id: "explore", label: "Explore clubs", icon: "search", href: "/communities" },
-  { id: "my-clubs", label: "Your clubs", icon: "users", href: "/my-clubs" },
-  { id: "tickets", label: "My tickets", icon: "ticket", href: "/tickets" },
-  { id: "account", label: "Account & plan", icon: "user", href: "/profile" },
+const navigation: {
+  id: Exclude<View, "club" | "event" | "ticket" | "new-club" | "new-event" | "edit-club" | "edit-event" | "manage-event" | "members" | "analytics" | "broadcast" | "invite" | "check-in">;
+  label: string;
+  mobileLabel: string;
+  icon: IconName;
+  href: string;
+}[] = [
+  { id: "overview", label: "Overview", mobileLabel: "Home", icon: "home", href: "/dashboard" },
+  { id: "explore", label: "Explore clubs", mobileLabel: "Explore", icon: "search", href: "/communities" },
+  { id: "my-clubs", label: "Your clubs", mobileLabel: "Clubs", icon: "users", href: "/my-clubs" },
+  { id: "tickets", label: "My tickets", mobileLabel: "Tickets", icon: "ticket", href: "/tickets" },
+  { id: "account", label: "Account & plan", mobileLabel: "Account", icon: "user", href: "/profile" },
 ];
 
 function isRecord(value: unknown): value is JsonRecord {
@@ -2144,7 +2150,7 @@ export default function BackstageDashboard({
 
   return (
     <div className="workspace">
-      <aside className="workspace-sidebar">
+      <aside className={`workspace-sidebar ${publicMode ? "is-public" : ""}`}>
         <Link className="workspace-brand" href="/" aria-label="Backstage home">
           <span className="brand-mark" aria-hidden="true">
             <span />
@@ -2175,6 +2181,7 @@ export default function BackstageDashboard({
               }`}
               href={item.href}
               key={item.id}
+              aria-label={item.label}
               aria-current={
                 view === item.id ||
                 (view === "new-club" && item.id === "explore") ||
@@ -2186,7 +2193,8 @@ export default function BackstageDashboard({
               }
             >
               <span className="nav-icon"><Icon name={item.icon} size={19} /></span>
-              {item.label}
+              <span className="nav-label-full">{item.label}</span>
+              <span aria-hidden="true" className="nav-label-mobile">{item.mobileLabel}</span>
               {item.id === "tickets" && tickets.length > 0 && (
                 <span className="nav-count">{tickets.length}</span>
               )}
@@ -2258,11 +2266,12 @@ export default function BackstageDashboard({
               {publicMode ? "Public page" : ""}
             </span>
             {!publicMode && <button
+              aria-label="Create a club"
               className="button button-primary button-small"
               onClick={() => setView("new-club")}
               type="button"
             >
-              <Icon name="plus" size={16} /> Create a club
+              <Icon name="plus" size={16} /> <span>Create a club</span>
             </button>}
           </div>
         </header>
@@ -2795,6 +2804,9 @@ function OverviewView({
 
         <div className="home-feed-heading">
           <div>
+            <div className="home-mobile-greeting">
+              Hi{name ? `, ${name.split(" ")[0]}` : ""}
+            </div>
             <div className="section-eyebrow">BACKSTAGE DISCOVERY</div>
             <h1>Find your next good thing</h1>
             <p>Meet people nearby, learn something new, and show up for what you love.</p>
@@ -3090,6 +3102,8 @@ function ExploreView({
   busyAction: string;
   publicMode: boolean;
 }) {
+  const [filtersOpen, setFiltersOpen] = useState(false);
+  const hasActiveFilters = Boolean(topic.trim() || location.trim());
   return (
     <>
       <div className="page-heading-row">
@@ -3100,7 +3114,7 @@ function ExploreView({
         </div>
       </div>
       <form
-        className="club-search"
+        className={`club-search ${filtersOpen ? "is-open" : ""}`}
         onSubmit={(event) => {
           event.preventDefault();
           onSearch(search);
@@ -3115,24 +3129,37 @@ function ExploreView({
             value={search}
           />
         </label>
-        <label className="filter-field">
-          <span>Topic</span>
-          <input
-            aria-label="Filter by topic"
-            onChange={(event) => onTopicChange(event.target.value)}
-            placeholder="e.g. design"
-            value={topic}
-          />
-        </label>
-        <label className="filter-field">
-          <span>Location</span>
-          <input
-            aria-label="Filter by location"
-            onChange={(event) => onLocationChange(event.target.value)}
-            placeholder="e.g. Bengaluru"
-            value={location}
-          />
-        </label>
+        <button
+          aria-controls="explore-filters"
+          aria-expanded={filtersOpen}
+          className={`filters-toggle ${hasActiveFilters ? "has-filters" : ""}`}
+          onClick={() => setFiltersOpen((open) => !open)}
+          type="button"
+        >
+          <Icon name="gear" size={16} />
+          <span>Filters</span>
+          {hasActiveFilters && <i aria-hidden="true" />}
+        </button>
+        <div className="club-search-filters" id="explore-filters">
+          <label className="filter-field">
+            <span>Topic</span>
+            <input
+              aria-label="Filter by topic"
+              onChange={(event) => onTopicChange(event.target.value)}
+              placeholder="e.g. design"
+              value={topic}
+            />
+          </label>
+          <label className="filter-field">
+            <span>Location</span>
+            <input
+              aria-label="Filter by location"
+              onChange={(event) => onLocationChange(event.target.value)}
+              placeholder="e.g. Bengaluru"
+              value={location}
+            />
+          </label>
+        </div>
         <button className="button button-dark" disabled={isLoading} type="submit">
           {isLoading ? "Searching…" : "Search"}
         </button>
@@ -4933,6 +4960,9 @@ function TicketsView({
             <strong>No tickets yet.</strong>
             <p>When you RSVP to a club event, your ticket will be waiting here.</p>
           </div>
+          <Link className="button button-dark empty-panel-cta" href="/communities">
+            Explore clubs
+          </Link>
         </div>
       )}
     </>

@@ -83,3 +83,15 @@
     max-width: 100%;
   }
 }
+
+/* Hide underline/border on active tab */
+.my-clubs-tab.is-active,
+.my-clubs-tab.is-active::after {
+  border-bottom: none !important;
+  box-shadow: none !important;
+  text-decoration: none !important;
+}
+
+.my-clubs-tab.is-active::after {
+  display: none !important;
+}
