@@ -11,6 +11,7 @@ import {
   cdnFileUrl,
   responseEntity,
   responseList,
+  sendBackstagePush,
   uploadCdnImage,
   type JsonRecord,
 } from "@/lib/backstage-api";
@@ -2652,8 +2653,13 @@ export default function BackstageDashboard({
           busy={busyAction === "broadcast"}
           club={selectedClub}
           events={events}
+          token={token}
           onClose={() => {
             setView("club");
+          }}
+          onPushSent={(message) => {
+            setView("club");
+            setNotice({ kind: "success", message });
           }}
           onSubmit={sendBroadcast}
         />
@@ -3858,7 +3864,7 @@ function ClubView({
             )}
             {!publicMode && joined && canOrganize && club.status !== "archived" && (
               <button className="button button-outline" onClick={onBroadcast} type="button">
-                Email members
+                Notify Members
               </button>
             )}
             {!publicMode && joined && canOrganize && (
@@ -6368,13 +6374,17 @@ function BroadcastDialog({
   busy,
   club,
   events,
+  token,
   onClose,
+  onPushSent,
   onSubmit,
 }: {
   busy: boolean;
   club: Club;
   events: EventRecord[];
+  token: string;
   onClose: () => void;
+  onPushSent: (message: string) => void;
   onSubmit: (values: {
     scope: "COMMUNITY" | "EVENT";
     targetId: string;
@@ -6382,21 +6392,62 @@ function BroadcastDialog({
     htmlContent: string;
   }) => void;
 }) {
+  const [mode, setMode] = useState<"email" | "push">("email");
   const [scope, setScope] = useState<"COMMUNITY" | "EVENT">("COMMUNITY");
+  const [channel, setChannel] = useState<"new_events" | "rsvp_updates" | "promotions">("new_events");
   const [eventId, setEventId] = useState(events[0] ? eventIdentifier(events[0]) : "");
   const [subject, setSubject] = useState("");
   const [body, setBody] = useState("");
+  const [pushBusy, setPushBusy] = useState(false);
+  const [pushError, setPushError] = useState("");
   const targetId = scope === "COMMUNITY" ? clubIdentifier(club) : eventId;
 
   return (
-    <Dialog title="Email your community" onClose={onClose}>
+    <Dialog title={mode === "email" ? "Email your community" : "Send push notification"} onClose={onClose}>
+      <div className="certificate-mode-tabs" style={{ marginBottom: 12 }}>
+        <button
+          className={`button button-mini ${mode === "email" ? "button-dark" : "button-outline"}`}
+          onClick={() => setMode("email")}
+          type="button"
+        >
+          Email broadcast
+        </button>
+        <button
+          className={`button button-mini ${mode === "push" ? "button-dark" : "button-outline"}`}
+          onClick={() => setMode("push")}
+          type="button"
+        >
+          Push notification
+        </button>
+      </div>
       <p className="dialog-intro">
-        Share an update with your members. Backstage sends every address by BCC to protect privacy.
+        {mode === "email"
+          ? "Share an update with your members. Backstage sends every address by BCC to protect privacy."
+          : "Send an instant push notification to subscribed members."}
       </p>
       <form
         className="dialog-form"
-        onSubmit={(event) => {
+        onSubmit={async (event) => {
           event.preventDefault();
+          if (mode === "push") {
+            setPushBusy(true);
+            setPushError("");
+            try {
+              await sendBackstagePush(token, {
+                scope,
+                targetId,
+                title: subject.trim(),
+                body: body.trim(),
+                channel,
+              });
+              onPushSent("Push notification sent.");
+            } catch (err) {
+              setPushError(getErrorMessage(err));
+            } finally {
+              setPushBusy(false);
+            }
+            return;
+          }
           onSubmit({
             scope,
             targetId,
@@ -6405,6 +6456,20 @@ function BroadcastDialog({
           });
         }}
       >
+        {mode === "push" && (
+          <label>
+            Channel
+            <select
+              onChange={(e) => setChannel(e.target.value as "new_events" | "rsvp_updates" | "promotions")}
+              value={channel}
+            >
+              <option value="new_events">New events</option>
+              <option value="rsvp_updates">RSVP updates</option>
+              <option value="promotions">Promotions</option>
+            </select>
+          </label>
+        )}
+        {pushError && <p className="form-error" role="alert">{pushError}</p>}
         <div className="dialog-field-grid">
           <label>
             Send to

@@ -182,6 +182,22 @@ export function cdnFileUrl(fileName: string): string {
   return `${apiBaseUrl}/cdn/view/${encodedPath}`;
 }
 
+export function sendBackstagePush(
+  token: string,
+  payload: {
+    scope: "COMMUNITY" | "EVENT" | "ALL";
+    targetId: string;
+    title: string;
+    body: string;
+    channel?: "new_events" | "rsvp_updates" | "promotions";
+  },
+): Promise<JsonRecord> {
+  return backstageRequest<JsonRecord>("/backstage/push", token, {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
 export function responseList<T>(response: JsonRecord, key: string): T[] {
   const data = isRecord(response.data) ? response.data : null;
   const value = response[key] ?? data?.[key];
