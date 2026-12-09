@@ -7296,3 +7296,251 @@ a:hover {
     align-self: flex-end;
   }
 }
+
+/* Responsive layout reset — a predictable shell from narrow phones to wide desktops. */
+.workspace { min-height: 100dvh; grid-template-columns: 264px minmax(0, 1fr); background: #f6f7f3; }
+.workspace-sidebar { width: 264px; padding: 28px 18px 20px; background: #fff; border-right-color: #e6e9e1; }
+.workspace-main { min-width: 0; overflow: clip; }
+.workspace-topbar { min-height: 72px; padding-inline: clamp(20px, 4vw, 64px); background: rgba(255, 255, 255, 0.9); }
+.workspace-content { width: min(100%, 1440px); padding: clamp(28px, 4vw, 56px) clamp(20px, 4vw, 64px) 80px; }
+.workspace-content :is(img, video, iframe, svg, input, select, textarea) { max-width: 100%; }
+.workspace-content :is(.club-grid, .home-event-grid, .home-discovery-rail) { grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px), 1fr)); }
+.workspace-content :is(.event-card, .club-card, .ticket-card, .account-card, .section-block) { min-width: 0; }
+
+/* Fixed card columns keep a single result from stretching into a misleading banner. */
+.workspace-content .club-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.workspace-content .home-event-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+@media (max-width: 1050px) {
+  .workspace { grid-template-columns: 224px minmax(0, 1fr); }
+  .workspace-sidebar { width: 224px; padding-inline: 14px; }
+  .workspace-brand { padding-inline: 6px; }
+  .workspace-topbar, .workspace-content { padding-inline: clamp(18px, 3vw, 36px); }
+  .workspace-content .club-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* Clear, scan-friendly event and community cards. */
+.club-card,
+.home-event-card {
+  border-radius: 16px;
+  box-shadow: 0 2px 10px rgba(30, 43, 29, 0.04);
+}
+
+.club-card-art { height: 156px; }
+.club-card-copy { padding: 17px 18px 15px; }
+.club-card-copy > strong { font-size: 20px; }
+.club-card-footer { min-height: 50px; padding-inline: 18px; }
+.home-event-copy { padding: 17px 18px; }
+.home-event-title { font-size: 20px; }
+.home-event-footer { padding-top: 12px; border-top: 1px solid #edf0e9; }
+.home-event-footer > .button { min-width: 104px; }
+
+/* Event detail reads as one clear, usable page rather than a stack of unrelated controls. */
+.event-detail {
+  max-width: 920px;
+  padding: clamp(22px, 4vw, 48px);
+  border: 1px solid #e3e7de;
+  border-radius: 20px;
+  background: #fff;
+  box-shadow: 0 12px 40px rgba(32, 47, 30, 0.06);
+}
+
+.event-detail .back-link { margin-bottom: 24px; color: #506c52; font-weight: 700; }
+.event-detail h1 { max-width: 780px; font-size: clamp(34px, 5vw, 58px); }
+.event-detail-banner { width: 100%; height: clamp(210px, 38vw, 380px); margin: 22px 0 0; border-radius: 14px; object-fit: cover; }
+.event-detail-date { margin: 18px 0 0; color: #416148; font-weight: 700; }
+.event-detail-description { max-width: 700px; margin: 14px 0; color: #565d52; }
+.event-detail-facts { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; margin: 26px 0; padding: 0; overflow: hidden; border-radius: 14px; background: #f7f9f5; }
+.event-detail-facts div { min-height: 102px; padding: 18px; border-right: 1px solid #e2e7dd; border-bottom: 1px solid #e2e7dd; }
+.event-detail-facts div:nth-child(3n) { border-right: 0; }
+.event-detail-facts dd { font-size: 15px; }
+.event-detail-action-buttons { margin: 26px 0 0; padding: 0; border: 0; background: transparent; }
+.event-detail-action-buttons .button { min-height: 46px; }
+
+@media (max-width: 760px) {
+  .workspace { display: block; padding-bottom: calc(76px + env(safe-area-inset-bottom)); }
+  .workspace-sidebar { position: fixed !important; z-index: 50; inset: auto 0 0; width: 100%; height: auto; display: block; padding: 7px max(8px, env(safe-area-inset-right)) calc(7px + env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left)); border-top: 1px solid #e2e6de; border-right: 0; background: rgba(255, 255, 255, 0.94); box-shadow: 0 -8px 28px rgba(29, 42, 29, 0.08); backdrop-filter: blur(16px); }
+  .workspace-sidebar .workspace-brand, .workspace-sidebar .sidebar-label, .workspace-sidebar .sidebar-promo, .workspace-sidebar .sidebar-profile { display: none !important; }
+  .workspace-sidebar .workspace-nav { display: grid !important; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 3px; width: 100%; }
+  .workspace-sidebar .workspace-nav-item { min-width: 0; min-height: 54px; display: flex; flex-direction: column; justify-content: center; gap: 4px; padding: 5px 2px; border-radius: 12px; font-size: 10px; line-height: 1.1; text-align: center; }
+  .workspace-sidebar .workspace-nav-item .nav-icon { display: grid; width: 22px; height: 20px; place-items: center; }
+  .workspace-sidebar .workspace-nav-item .nav-label-full { display: none; }
+  .workspace-sidebar .workspace-nav-item .nav-label-mobile { display: block !important; }
+  .workspace-sidebar .workspace-nav-item.is-active::before { display: none; }
+  .workspace-sidebar .workspace-nav-item.is-active { background: #e9f0e7; }
+  .workspace-sidebar .nav-count { position: absolute; top: 4px; right: 6px; margin: 0; }
+  .workspace-topbar { min-height: 60px; gap: 10px; padding-inline: max(16px, env(safe-area-inset-left)) max(16px, env(safe-area-inset-right)); }
+  .topbar-breadcrumb { min-width: 0; }
+  .topbar-breadcrumb strong { max-width: min(45vw, 230px); }
+  .workspace-top-actions { gap: 8px; }
+  .workspace-top-actions .api-status { display: none; }
+  .workspace-top-actions .button-small { min-height: 38px; padding-inline: 10px; }
+  .workspace-content { padding: 24px 16px; }
+  .workspace-content .page-heading-row, .workspace-content .section-heading, .workspace-content .home-feed-heading { align-items: flex-start; flex-wrap: wrap; gap: 12px; }
+  .workspace-content .page-heading-row > .button, .workspace-content .home-feed-heading > .button { width: 100%; }
+  .workspace-content :is(.club-grid, .home-event-grid, .home-discovery-rail) { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .workspace-content :is(.club-search, .home-search-controls) { grid-template-columns: minmax(0, 1fr); }
+  .workspace-content .club-search > .button { width: 100%; }
+  .workspace-content .dashboard-welcome { padding: 24px 20px; }
+  .workspace-content .dashboard-welcome > div:first-child { max-width: 100%; }
+  .workspace-content .welcome-art { opacity: 0.18; }
+
+  .event-detail { padding: 20px 16px; border-radius: 16px; }
+  .event-detail .back-link { margin-bottom: 18px; font-size: 13px; }
+  .event-detail h1 { font-size: clamp(30px, 10vw, 40px); }
+  .event-detail-banner { height: 220px; margin-top: 18px; border-radius: 12px; }
+  .event-detail-date { font-size: 15px; }
+  .event-detail-description { font-size: 16px; line-height: 1.55; }
+  .event-detail-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .event-detail-facts div { min-height: 88px; padding: 14px; }
+  .event-detail-facts div:nth-child(3n) { border-right: 1px solid #e2e7dd; }
+  .event-detail-facts div:nth-child(2n) { border-right: 0; }
+  .event-detail-action-buttons { display: grid; grid-template-columns: 1fr; gap: 9px; }
+  .event-detail-action-buttons .button { width: 100%; }
+}
+
+@media (max-width: 390px) {
+  .workspace-top-actions .button-small span { display: none; }
+  .workspace-top-actions .button-small { width: 38px; padding: 0; justify-content: center; }
+  .topbar-breadcrumb > span { display: none; }
+  .topbar-breadcrumb strong { max-width: 62vw; }
+  .workspace-content { padding-inline: 12px; }
+}
+
+/* Page-level mobile polish: preserve hierarchy without turning every view into a long poster. */
+@media (max-width: 760px) {
+  .workspace-content {
+    padding-top: 20px;
+    padding-bottom: 32px;
+  }
+
+  .workspace-content .page-heading-row {
+    margin-bottom: 20px;
+  }
+
+  .workspace-content .page-heading-row h1,
+  .workspace-content .home-feed-heading h1 {
+    margin: 6px 0 8px;
+    font-size: clamp(30px, 9vw, 38px);
+    line-height: 1.05;
+  }
+
+  .workspace-content .page-heading-row p,
+  .workspace-content .home-feed-heading p {
+    margin: 0;
+    font-size: 15px;
+    line-height: 1.45;
+  }
+
+  .workspace-content .section-eyebrow {
+    font-size: 10px;
+    letter-spacing: 0.12em;
+  }
+
+  .home-search { gap: 7px; margin-bottom: 24px; }
+  .home-search-controls { min-height: 50px; padding: 5px 8px 5px 12px; border-radius: 14px; }
+  .home-search-controls .button { min-height: 42px; }
+  .home-feed-heading { margin-bottom: 18px; }
+  .home-feed-tabs { gap: 18px; margin-bottom: 14px; }
+  .home-feed-tabs button { min-height: 38px; font-size: 14px; }
+
+  .club-search {
+    gap: 9px;
+    padding: 12px;
+    border-radius: 18px;
+  }
+
+  .club-search .search-field,
+  .club-search .filter-field {
+    min-height: 54px;
+    border-radius: 12px;
+  }
+
+  .club-search .filters-toggle,
+  .club-search > .button {
+    min-height: 44px;
+  }
+
+  .results-heading { align-items: flex-start; flex-wrap: wrap; gap: 3px 10px; margin: 20px 0 12px; }
+
+  .club-card { border-radius: 16px; }
+  .club-card-art { height: 148px; }
+  .club-card-copy { padding: 16px; }
+  .club-card-copy > strong { margin: 6px 0; font-size: 22px; }
+  .club-description { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+  .club-card-footer { min-height: 54px; padding: 12px 16px; }
+
+  .my-clubs-tabs {
+    gap: 8px;
+    margin: 0 0 18px;
+    padding: 5px;
+    border: 1px solid #e2e6dd;
+    border-radius: 14px;
+    background: #f0f3ed;
+  }
+
+  .my-clubs-tab {
+    min-height: 46px;
+    flex: 1;
+    padding: 7px 8px;
+    border-radius: 10px;
+    font-size: 12px;
+  }
+
+  .my-clubs-tab.is-active { background: #203025; color: #fff; }
+  .my-clubs-tab.is-active::after { display: none; }
+
+  .empty-panel.empty-panel-large,
+  .home-empty {
+    min-height: 0;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 20px;
+    border-radius: 16px;
+  }
+
+  .empty-panel.empty-panel-large .empty-illustration,
+  .home-empty > span { width: 42px; height: 42px; flex: 0 0 42px; }
+
+  .empty-panel.empty-panel-large strong,
+  .home-empty strong { font-size: 20px; }
+  .empty-panel.empty-panel-large p,
+  .home-empty p { margin: 4px 0 0; font-size: 14px; line-height: 1.45; }
+  .empty-panel.empty-panel-large .empty-panel-cta { width: 100%; margin-top: 4px; }
+
+  .ticket-list { gap: 12px; }
+  .ticket-card { border-radius: 16px; }
+  .ticket-card-main { align-items: flex-start; gap: 12px; padding: 15px; }
+  .ticket-card .ticket-status { margin: 2px 0 0 auto; }
+
+  .account-card,
+  .usage-card,
+  .plan-info-note,
+  .account-promotion-preference {
+    border-radius: 18px;
+  }
+
+  .account-card-header { padding: 18px; }
+  .account-card-header h2 { margin: 0 0 3px; font-size: 23px; }
+  .account-card-header p { overflow-wrap: anywhere; }
+  .account-plan-row { padding: 18px; }
+  .account-plan-row h3 { margin: 5px 0; font-size: 27px; }
+  .account-plan-foot { align-items: flex-end; gap: 14px; padding: 16px 18px; }
+  .hosted-clubs-stats { flex: 1; gap: 10px; }
+  .stat-item { min-width: 0; padding: 12px 10px; }
+  .usage-card { margin-top: 18px; padding: 20px 18px; }
+  .usage-community { padding: 16px; }
+  .usage-meter-grid { gap: 14px; }
+
+  .home-groups-section,
+  .section-block { margin-top: 28px; }
+  .home-group-row { min-height: 76px; padding: 14px; }
+  .home-profile-card,
+  .home-rail-section { padding: 18px; }
+
+  /* The profile lives in desktop navigation only; never overlap the mobile bar. */
+  .workspace-sidebar .sidebar-profile,
+  .workspace-sidebar .profile-avatar,
+  .workspace-sidebar .profile-copy,
+  .workspace-sidebar .profile-signout { display: none !important; }
+}

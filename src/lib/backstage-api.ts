@@ -198,3 +198,44 @@ export function responseEntity<T>(response: JsonRecord, key: string): T | null {
   const value = response[key] ?? data?.[key];
   return value === undefined || value === null ? null : (value as T);
 }
+
+export async function fetchAllUpcomingCommunityEvents(token = "", limit = 6): Promise<JsonRecord[]> {
+  const clubsRes = await backstageRequest<JsonRecord>("/backstage/clubs", token);
+  const clubs = responseList<JsonRecord>(clubsRes, "clubs");
+  if (!clubs.length) return [];
+
+  const settled = await Promise.allSettled(
+    clubs.map((club) => {
+      const idOrSlug = String(club.slug || club._id || club.id || "");
+      return idOrSlug
+        ? backstageRequest<JsonRecord>(`/backstage/clubs/${encodeURIComponent(idOrSlug)}/events`, token)
+        : Promise.resolve({ events: [] } as JsonRecord);
+    }),
+  );
+
+  const now = Date.now();
+  const seen = new Set<string>();
+  const merged: JsonRecord[] = [];
+
+  for (const result of settled) {
+    if (result.status !== "fulfilled") continue;
+    const events = responseList<JsonRecord>(result.value, "events");
+    for (const ev of events) {
+      const id = String(ev._id || ev.id || "");
+      if (!id || seen.has(id)) continue;
+      if (ev.status === "draft" || ev.status === "cancelled" || ev.archivedAt) continue;
+      const endMs = ev.endsAt ? new Date(String(ev.endsAt)).getTime() : ev.startsAt ? new Date(String(ev.startsAt)).getTime() : Infinity;
+      if (Number.isFinite(endMs) && endMs <= now) continue;
+      seen.add(id);
+      merged.push(ev);
+    }
+  }
+
+  merged.sort((a, b) => {
+    const aMs = a.startsAt ? new Date(String(a.startsAt)).getTime() : Infinity;
+    const bMs = b.startsAt ? new Date(String(b.startsAt)).getTime() : Infinity;
+    return aMs - bMs;
+  });
+
+  return merged.slice(0, limit);
+}

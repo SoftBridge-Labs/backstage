@@ -1,10 +1,10 @@
 /* /communities search bar, /community/[id]/members, and /community/[id]/invite */
 .club-search {
-  display: grid;
-  grid-template-columns: minmax(220px, 1.4fr) minmax(140px, 1fr) minmax(140px, 1fr) auto;
-  gap: 10px;
-  align-items: stretch;
-  padding: 10px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  padding: 8px;
   border-radius: 16px;
   background: #ffffff;
   border: 1px solid rgba(25, 31, 24, 0.1);
@@ -12,6 +12,7 @@
 }
 
 .club-search .search-field {
+  flex: 2 1 220px;
   display: flex;
   flex-direction: row;
   align-items: center;
@@ -23,6 +24,30 @@
   border: 1px solid rgba(25, 31, 24, 0.12);
 }
 
+.club-search .filters-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 12px;
+  background: #f8f7f3;
+  border: 1px solid rgba(25, 31, 24, 0.12);
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: #1c241b;
+  cursor: pointer;
+  flex: 0 0 auto;
+}
+
+.club-search .club-search-filters {
+  display: flex;
+  flex-wrap: wrap;
+  flex: 2 1 280px;
+  gap: 8px;
+}
+
 .club-search .search-field input {
   border: none;
   background: transparent;
@@ -32,6 +57,7 @@
 }
 
 .club-search .filter-field {
+  flex: 1 1 130px;
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -58,10 +84,145 @@
   outline: none;
 }
 
-.club-search > .button {
+.club-search>.button {
+  flex: 0 0 auto;
   min-height: 44px;
   padding: 0 20px;
   border-radius: 12px;
+}
+
+/* Explore search */
+.workspace-content .club-search {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 24px;
+  padding: 10px;
+  border: 1px solid #e6e9e1;
+  border-radius: 18px;
+  background: #fff;
+  box-shadow: 0 12px 30px rgba(34, 45, 32, 0.06);
+}
+
+.workspace-content .club-search .search-field {
+  grid-column: 1;
+  grid-row: 1;
+  min-height: 52px;
+  padding: 0 16px;
+  border-color: transparent;
+  border-radius: 12px;
+  background: #f5f7f2;
+}
+
+.workspace-content .club-search .search-field > span {
+  color: #64755f;
+}
+
+.workspace-content .club-search .search-field input {
+  min-height: 0;
+  padding: 0;
+  color: #293229;
+  font-size: 15px;
+}
+
+.workspace-content .club-search .search-field input::placeholder {
+  color: #8d9689;
+}
+
+.workspace-content .club-search .filters-toggle {
+  grid-column: 2;
+  grid-row: 1;
+  min-height: 52px;
+  padding: 0 16px;
+  border-color: #e6e9e1;
+  border-radius: 12px;
+  background: #fff;
+  color: #465343;
+  transition: background 150ms ease, border-color 150ms ease, color 150ms ease;
+}
+
+.workspace-content .club-search .filters-toggle:hover,
+.workspace-content .club-search .filters-toggle[aria-expanded="true"] {
+  border-color: #cbd6c5;
+  background: #f5f7f2;
+  color: #2f503c;
+}
+
+.workspace-content .club-search .filters-toggle.has-filters i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #e7754d;
+}
+
+.workspace-content .club-search .club-search-filters {
+  display: none;
+  grid-column: 1 / -1;
+  grid-row: 2;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  padding-top: 10px;
+  border-top: 1px solid #edf0e9;
+}
+
+.workspace-content .club-search.is-open .club-search-filters {
+  display: grid;
+}
+
+.workspace-content .club-search .filter-field {
+  min-height: 52px;
+  border-color: #e6e9e1;
+  border-radius: 12px;
+  background: #fafbf9;
+}
+
+.workspace-content .club-search > .button {
+  grid-column: 3;
+  grid-row: 1;
+  min-width: 124px;
+  min-height: 52px;
+  border-radius: 12px;
+  box-shadow: none;
+}
+
+@media (max-width: 760px) {
+  .workspace-content .club-search {
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 8px;
+    padding: 9px;
+    border-radius: 16px;
+  }
+
+  .workspace-content .club-search .search-field {
+    grid-column: 1 / -1;
+    grid-row: 1;
+    min-height: 50px;
+  }
+
+  .workspace-content .club-search .filters-toggle {
+    grid-column: 1;
+    grid-row: 2;
+    justify-self: start;
+  }
+
+  .workspace-content .club-search .club-search-filters {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-row: 3;
+  }
+
+  .workspace-content .club-search > .button {
+    grid-column: 2;
+    grid-row: 2;
+    width: auto;
+    min-height: 50px;
+  }
+}
+
+@media (max-width: 420px) {
+  .workspace-content .club-search .club-search-filters {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 /* Members & Invite panels */

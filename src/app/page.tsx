@@ -7,8 +7,10 @@ import { useRouter } from "next/navigation";
 import { useAuth } from "@/components/auth-provider";
 import PublicBackstageRoute from "@/components/public-backstage-route";
 import Icon from "@/components/backstage-icon";
+import { backstageRequest, type JsonRecord } from "@/lib/backstage-api";
 
 const signupUrl = "https://account.softbridgelabs.in/";
+const ACCOUNTS_URL = "https://account.softbridgelabs.in";
 
 function BrandMark() {
   return (
@@ -26,6 +28,88 @@ function ArrowIcon() {
     <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
       <path d="M4.167 10h11.666M10 4.167 15.833 10 10 15.833" />
     </svg>
+  );
+}
+
+type PublicEvent = {
+  _id?: string;
+  id?: string;
+  title?: string;
+  startsAt?: string;
+  locationOrUrl?: string;
+  bannerFileName?: string;
+  status?: string;
+  community?: { name?: string; location?: string };
+};
+
+function publicEventList(response: JsonRecord): PublicEvent[] {
+  const data = response.data && typeof response.data === "object" && !Array.isArray(response.data)
+    ? response.data as JsonRecord
+    : null;
+  const candidates = [response.events, response.items, response.results, data?.events, data?.items, data?.results];
+  const list = candidates.find(Array.isArray);
+  return (list ?? []) as PublicEvent[];
+}
+
+function NearbyEventsSection() {
+  const [events, setEvents] = useState<PublicEvent[]>([]);
+  const [cityLabel, setCityLabel] = useState("you");
+
+  useEffect(() => {
+    let active = true;
+    void backstageRequest<JsonRecord>("/backstage/events?limit=50", "")
+      .then((res) => {
+        if (!active) return;
+        const list = publicEventList(res)
+          .filter((event) => !["draft", "cancelled"].includes((event.status || "").toLowerCase()))
+          .sort((a, b) => (a.startsAt || "").localeCompare(b.startsAt || ""));
+        setEvents(list.slice(0, 6));
+        const firstLoc = list.find((e) => e.community?.location)?.community?.location;
+        if (firstLoc) setCityLabel(firstLoc);
+      })
+      .catch(() => {});
+    return () => { active = false; };
+  }, []);
+
+  return (
+    <section className="upcoming-events" aria-labelledby="upcoming-events-title">
+      <div className="upcoming-events-heading">
+        <div>
+          <span className="section-eyebrow">WHAT&apos;S HAPPENING</span>
+          <h2 id="upcoming-events-title">Upcoming events near {cityLabel}</h2>
+          <p>Meet people, try something new, and make a plan worth keeping.</p>
+        </div>
+        <Link className="upcoming-events-link" href="/communities">Explore all events <ArrowIcon /></Link>
+      </div>
+      {events.length ? (
+        <div className="upcoming-events-grid">
+          {events.map((ev) => {
+          const eid = ev._id || ev.id || "";
+          const date = ev.startsAt ? new Date(ev.startsAt) : null;
+          return (
+            <Link
+              key={eid}
+              href={`/event/${encodeURIComponent(eid)}`}
+              className="upcoming-event-card"
+            >
+              <span className="upcoming-event-date" aria-hidden="true">
+                <strong>{date ? date.toLocaleDateString(undefined, { day: "numeric" }) : "?"}</strong>
+                <small>{date ? date.toLocaleDateString(undefined, { month: "short" }) : "Soon"}</small>
+              </span>
+              <div className="upcoming-event-copy">
+                <span>{date ? date.toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) : "Date to be announced"}</span>
+                <strong>{ev.title || "Backstage Event"}</strong>
+                <p>{ev.community?.name || "Backstage community"} · {ev.locationOrUrl || ev.community?.location || "Location TBA"}</p>
+              </div>
+              <span className="upcoming-event-arrow"><Icon name="arrow-right" size={17} /></span>
+            </Link>
+          );
+          })}
+        </div>
+      ) : (
+        <div className="upcoming-events-empty">New events will appear here as communities publish them.</div>
+      )}
+    </section>
   );
 }
 
@@ -252,6 +336,50 @@ export default function Home() {
                       </>
                     )}
                   </button>
+                  <button
+                    className="button button-outline"
+                    onClick={async () => {
+                      const origin = window.location.origin;
+                      const res = await fetch(`/api/sso/url?origin=${encodeURIComponent(origin)}`);
+                      const data = (await res.json()) as { url?: string; error?: string };
+                      if (!data.url) return;
+                      const popupWidth = 450;
+                      const popupHeight = 600;
+                      const left = window.screen.width / 2 - popupWidth / 2;
+                      const top = window.screen.height / 2 - popupHeight / 2;
+                      const popup = window.open(
+                        data.url,
+                        "SoftBridgeLoginPopup",
+                        `width=${popupWidth},height=${popupHeight},top=${top},left=${left},resizable=yes,scrollbars=yes`,
+                      );
+                      if (!popup) return;
+                      const onMessage = (event: MessageEvent) => {
+                        if (event.origin !== ACCOUNTS_URL) return;
+                        const authData = event.data as {
+                          success?: boolean;
+                          idToken?: string;
+                          refreshToken?: string;
+                          user?: { name?: string; email?: string; uid?: string };
+                        } | null;
+                        if (authData?.success && authData.idToken) {
+                          window.removeEventListener("message", onMessage);
+                          try {
+                            localStorage.setItem("backstage_id_token", authData.idToken);
+                            if (authData.refreshToken) localStorage.setItem("backstage_refresh_token", authData.refreshToken);
+                            if (authData.user?.name) localStorage.setItem("backstage_name", authData.user.name);
+                            if (authData.user?.email) localStorage.setItem("backstage_email", authData.user.email);
+                            if (authData.user?.uid) localStorage.setItem("backstage_uid", authData.user.uid);
+                          } catch {}
+                          window.location.href = "/dashboard";
+                        }
+                      };
+                      window.addEventListener("message", onMessage);
+                    }}
+                    style={{ width: "100%", marginTop: 10, justifyContent: "center" }}
+                    type="button"
+                  >
+                    Continue with SoftBridge SSO
+                  </button>
               </form>
 
               <div className="signup-prompt">
@@ -277,6 +405,8 @@ export default function Home() {
             </p>
           </div>
         </section>
+
+        <NearbyEventsSection />
       </div>
 
       <footer className="page-footer">

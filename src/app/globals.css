@@ -1191,6 +1191,75 @@ input:focus-visible {
   }
 }
 
+/* Public event discovery — a simple, date-forward list inspired by local event listings. */
+.upcoming-events {
+  grid-column: 1 / -1;
+  margin: 12px 0 34px;
+  padding: clamp(22px, 3vw, 38px);
+  border: 1px solid #e2e6dc;
+  border-radius: 20px;
+  background: #fff;
+  box-shadow: 0 10px 30px rgba(35, 50, 31, 0.05);
+}
+
+.upcoming-events-heading {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 24px;
+  margin-bottom: 24px;
+}
+
+.upcoming-events h2 {
+  margin: 5px 0 7px;
+  color: #1f2a20;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(27px, 3vw, 38px);
+  font-weight: 400;
+  letter-spacing: -0.04em;
+}
+
+.upcoming-events-heading p { margin: 0; color: #697167; font-size: 15px; }
+.upcoming-events-link { display: inline-flex; align-items: center; gap: 7px; color: #31583d; font-size: 14px; font-weight: 700; text-decoration: none; white-space: nowrap; }
+.upcoming-events-link svg { width: 17px; height: 17px; stroke: currentColor; stroke-width: 1.8; }
+.upcoming-events-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+
+.upcoming-event-card {
+  position: relative;
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr) 20px;
+  align-items: center;
+  gap: 13px;
+  min-width: 0;
+  padding: 15px;
+  border: 1px solid #e7ebe3;
+  border-radius: 14px;
+  background: #fff;
+  color: #283126;
+  text-decoration: none;
+  transition: border-color 150ms ease, box-shadow 150ms ease, transform 150ms ease;
+}
+
+.upcoming-event-card:hover { border-color: #b9cbb9; box-shadow: 0 8px 18px rgba(44, 69, 44, 0.09); transform: translateY(-2px); }
+.upcoming-event-date { display: grid; width: 48px; height: 52px; place-items: center; align-content: center; border-radius: 10px; background: #edf4e9; color: #386043; line-height: 1; }
+.upcoming-event-date strong { font-size: 20px; }
+.upcoming-event-date small { margin-top: 3px; font-size: 10px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+.upcoming-event-copy { min-width: 0; }
+.upcoming-event-copy > span { display: block; overflow: hidden; color: #688067; font-size: 11px; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
+.upcoming-event-copy strong { display: block; overflow: hidden; margin: 4px 0; color: #283126; font-size: 15px; text-overflow: ellipsis; white-space: nowrap; }
+.upcoming-event-copy p { display: -webkit-box; margin: 0; overflow: hidden; color: #778075; font-size: 12px; line-height: 1.4; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.upcoming-event-arrow { color: #698066; }
+.upcoming-events-empty { padding: 20px; border: 1px dashed #dce3d8; border-radius: 12px; color: #697167; font-size: 14px; }
+
+@media (max-width: 900px) { .upcoming-events-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 620px) {
+  .upcoming-events { margin: 8px 0 18px; padding: 20px 16px; border-radius: 16px; }
+  .upcoming-events-heading { align-items: flex-start; flex-direction: column; gap: 12px; margin-bottom: 18px; }
+  .upcoming-events-heading p { font-size: 14px; line-height: 1.45; }
+  .upcoming-events-grid { grid-template-columns: 1fr; }
+  .upcoming-event-card { min-height: 82px; }
+}
+
 
 /* Enhanced Form Field Styling */
 input[type="text"],

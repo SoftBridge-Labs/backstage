@@ -450,6 +450,7 @@ export default function BackstageDashboard({
   const [myClubs, setMyClubs] = useState<Club[]>([]);
   const [selectedClub, setSelectedClub] = useState<Club | null>(null);
   const [events, setEvents] = useState<EventRecord[]>([]);
+  const [managedEventCounts, setManagedEventCounts] = useState<Record<string, number>>({});
   const [isLoadingManageEvents, setIsLoadingManageEvents] = useState(false);
   const [manageEventsError, setManageEventsError] = useState("");
   const [certificateRefreshVersion, setCertificateRefreshVersion] = useState(0);
@@ -639,8 +640,16 @@ export default function BackstageDashboard({
           setUpcomingEvents(responseList<EventRecord>(response, "events"));
           setGroupEvents([]);
         } else {
-          setUpcomingEvents(responseList<EventRecord>(response, "forYou"));
-          setGroupEvents(responseList<EventRecord>(response, "fromGroups"));
+          const forYou = responseList<EventRecord>(response, "forYou");
+          const fromGroups = responseList<EventRecord>(response, "fromGroups");
+          // "For you" is the complete discovery feed. Keep the group-only tab
+          // available as a focused view, but never hide group events from discovery.
+          const allEvents = [...forYou, ...fromGroups].filter(
+            (event, index, list) =>
+              list.findIndex((candidate) => eventIdentifier(candidate) === eventIdentifier(event)) === index,
+          );
+          setUpcomingEvents(allEvents);
+          setGroupEvents(fromGroups);
         }
       })
       .catch((error: unknown) => {
@@ -675,6 +684,30 @@ export default function BackstageDashboard({
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [view, token]);
+
+  useEffect(() => {
+    if (view !== "my-clubs" || !myClubs.length) return;
+    const manageable = myClubs.filter((club) => canManageClubEvents(club) && Boolean(clubIdentifier(club)));
+    if (!manageable.length) return;
+    let active = true;
+    void Promise.all(
+      manageable.map(async (club) => {
+        const id = clubIdentifier(club);
+        const response = await backstageRequest<JsonRecord>(
+          `/backstage/clubs/${encodeURIComponent(id)}/events`,
+          token,
+        );
+        return [id, responseList<EventRecord>(response, "events").length] as const;
+      }),
+    )
+      .then((counts) => {
+        if (active) setManagedEventCounts(Object.fromEntries(counts));
+      })
+      .catch(() => {
+        // Individual club loading still reports errors in the management panel.
+      });
+    return () => { active = false; };
+  }, [myClubs, token, view]);
 
   useEffect(() => {
     if (view !== "account" || publicMode) return;
@@ -2204,7 +2237,6 @@ export default function BackstageDashboard({
 
         {!publicMode && (
           <div className="sidebar-promo">
-            <span className="promo-flower"><Icon name="sparkles" size={20} /></span>
             <strong>Have a thing?</strong>
             <p>There’s a club for it. Or you could start one.</p>
           </div>
@@ -2345,7 +2377,6 @@ export default function BackstageDashboard({
                 const id = eventIdentifier(event);
                 if (id) router.push(`/event/${encodeURIComponent(id)}`);
               }}
-              onSaveEvent={toggleSavedEvent}
               onViewTickets={() => setView("tickets")}
               search={search}
               onSearchChange={setSearch}
@@ -2378,6 +2409,7 @@ export default function BackstageDashboard({
             <MyClubsView
               clubs={myClubs}
               events={events}
+              managedEventCounts={managedEventCounts}
               isLoadingEvents={isLoadingManageEvents}
               eventsError={manageEventsError}
               onCreateClub={() => setView("new-club")}
@@ -2742,7 +2774,6 @@ function OverviewView({
   onFeedTabChange,
   onOpenClub,
   onOpenEvent,
-  onSaveEvent,
   onSearchChange,
   onSearchSubmit,
   onTabChange,
@@ -2771,7 +2802,6 @@ function OverviewView({
   onTabChange: (tab: "going" | "saved") => void;
   onFeedTabChange: (tab: "for-you" | "groups") => void;
   onOpenEvent: (event: EventRecord) => void;
-  onSaveEvent: (event: EventRecord) => void;
   onViewTickets: () => void;
   onCreateClub: () => void;
   onOpenClub: (club: Club) => void;
@@ -2848,10 +2878,8 @@ function OverviewView({
             {feedEvents.map((event) => (
               <HomeEventCard
                 event={event}
-                isSaved={savedEvents.some((saved) => eventIdentifier(saved) === eventIdentifier(event))}
                 key={eventIdentifier(event)}
                 onOpen={() => onOpenEvent(event)}
-                onSave={() => onSaveEvent(event)}
               />
             ))}
           </div>
@@ -3021,14 +3049,10 @@ function OverviewView({
 
 function HomeEventCard({
   event,
-  isSaved,
   onOpen,
-  onSave,
 }: {
   event: EventRecord;
-  isSaved: boolean;
   onOpen: () => void;
-  onSave: () => void;
 }) {
   const location = event.locationOrUrl || event.community?.location || "Location to be announced";
   const isFeatured = Boolean(event.featuredUntil && new Date(event.featuredUntil) > new Date());
@@ -3054,17 +3078,9 @@ function HomeEventCard({
         <p>{location}</p>
         <div className="home-event-footer">
           <span>{event.pricing?.type === "paid" ? `${event.pricing.currency || "INR"} ${event.pricing.amount}` : "Free"}</span>
-          <div>
-            <button
-              aria-label={isSaved ? `Remove ${event.title} from saved events` : `Save ${event.title}`}
-              className={`home-save-button ${isSaved ? "is-saved" : ""}`}
-              onClick={onSave}
-              type="button"
-            ><Icon name="heart" size={17} filled={isSaved} /></button>
-            <button className="button button-dark" onClick={onOpen} type="button">
-              Details
-            </button>
-          </div>
+          <button className="button button-dark" onClick={onOpen} type="button">
+            View event
+          </button>
         </div>
       </div>
     </article>
@@ -3200,6 +3216,7 @@ function ExploreView({
 function MyClubsView({
   clubs,
   events,
+  managedEventCounts,
   isLoadingEvents,
   eventsError,
   onCreateClub,
@@ -3222,6 +3239,7 @@ function MyClubsView({
 }: {
   clubs: Club[];
   events: EventRecord[];
+  managedEventCounts: Record<string, number>;
   isLoadingEvents: boolean;
   eventsError: string;
   onCreateClub: () => void;
@@ -3251,6 +3269,10 @@ function MyClubsView({
     manageableClubs.find((club) => clubIdentifier(club) === managedClubId) ??
     manageableClubs[0] ??
     null;
+  const managedEventCount = manageableClubs.reduce(
+    (count, club) => count + (managedEventCounts[clubIdentifier(club)] ?? 0),
+    0,
+  );
 
   return (
     <>
@@ -3284,7 +3306,7 @@ function MyClubsView({
           role="tab"
           type="button"
         >
-          Manage Events <span className="my-clubs-tab-count">{events.length}</span>
+          Manage Events <span className="my-clubs-tab-count">{managedEventCount}</span>
         </button>
       </div>
       {activeTab === "clubs" ? (
@@ -5116,13 +5138,15 @@ function AccountView({
           </div>
         )}
       </section>
-      <div className="plan-info-note">
-        <Icon name="sparkles" size={18} />
-        <p>
-          Need more room to grow? Backstage Pro is available through SoftBridge Elite+ or
-          an individual Backstage subscription.
-        </p>
-      </div>
+      {!plan?.isPaid && (
+        <div className="plan-info-note">
+          <Icon name="sparkles" size={18} />
+          <p>
+            Need more room to grow? Backstage Pro is available through SoftBridge Elite+ or
+            an individual Backstage subscription.
+          </p>
+        </div>
+      )}
       <div className="account-promotion-preference">
         <div className="promotion-preference-copy">
           <span className="promotion-preference-icon">
