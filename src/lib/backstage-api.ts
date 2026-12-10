@@ -255,3 +255,184 @@ export async function fetchAllUpcomingCommunityEvents(token = "", limit = 6): Pr
 
   return merged.slice(0, limit);
 }
+
+// Indirect Revenue APIs: Goodies, Vendors (INR 49 Forever), Sponsors (Free)
+export function requestGoodiesQuote(
+  token: string,
+  payload: {
+    clubId?: string;
+    eventId?: string;
+    items: Array<{ name: string; quantity: number; notes?: string }>;
+    deliveryCity: string;
+    neededBy?: string;
+    budgetInr?: number;
+  },
+): Promise<JsonRecord> {
+  return backstageRequest<JsonRecord>("/backstage/goodies/quote", token, {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
+export function listMyGoodiesQuotes(token: string): Promise<JsonRecord> {
+  return backstageRequest<JsonRecord>("/backstage/goodies/quotes", token);
+}
+
+export function createVendorOrder(token: string): Promise<JsonRecord> {
+  return backstageRequest<JsonRecord>("/backstage/vendors/order", token, {
+    method: "POST",
+    body: JSON.stringify({}),
+  });
+}
+
+export function createVendorListing(
+  token: string,
+  payload: {
+    businessName: string;
+    category: string;
+    city: string;
+    description: string;
+    contactEmail: string;
+    contactPhone?: string;
+    website?: string;
+    startingPriceInr?: number;
+    razorpay_order_id: string;
+    razorpay_payment_id: string;
+    razorpay_signature: string;
+  },
+): Promise<JsonRecord> {
+  return backstageRequest<JsonRecord>("/backstage/vendors", token, {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
+export function listVendors(
+  params?: { category?: string; city?: string; search?: string },
+): Promise<JsonRecord> {
+  const qs = new URLSearchParams();
+  if (params?.category) qs.set("category", params.category);
+  if (params?.city) qs.set("city", params.city);
+  if (params?.search) qs.set("search", params.search);
+  const suffix = qs.toString() ? `?${qs.toString()}` : "";
+  return backstageRequest<JsonRecord>(`/backstage/vendors${suffix}`, "");
+}
+
+export function inquireVendor(
+  token: string,
+  vendorId: string,
+  payload: { message: string; eventDate?: string },
+): Promise<JsonRecord> {
+  return backstageRequest<JsonRecord>(`/backstage/vendors/${encodeURIComponent(vendorId)}/inquire`, token, {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
+export function createSponsorListing(
+  token: string,
+  payload: {
+    companyName: string;
+    industries: string[];
+    sponsorshipTypes: string[];
+    budgetRange: string;
+    city: string;
+    description: string;
+    website?: string;
+    contactEmail: string;
+  },
+): Promise<JsonRecord> {
+  return backstageRequest<JsonRecord>("/backstage/sponsors", token, {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
+export function listSponsors(
+  params?: { industry?: string; sponsorshipType?: string; city?: string; search?: string },
+): Promise<JsonRecord> {
+  const qs = new URLSearchParams();
+  if (params?.industry) qs.set("industry", params.industry);
+  if (params?.sponsorshipType) qs.set("sponsorshipType", params.sponsorshipType);
+  if (params?.city) qs.set("city", params.city);
+  if (params?.search) qs.set("search", params.search);
+  const suffix = qs.toString() ? `?${qs.toString()}` : "";
+  return backstageRequest<JsonRecord>(`/backstage/sponsors${suffix}`, "");
+}
+
+export function inquireSponsor(
+  token: string,
+  sponsorId: string,
+  payload: { eventTitle: string; message: string },
+): Promise<JsonRecord> {
+  return backstageRequest<JsonRecord>(`/backstage/sponsors/${encodeURIComponent(sponsorId)}/inquire`, token, {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
+// Section 4: Event Sponsors, Guest Speakers, Geo-Recommendations & Universal Connect
+export function addEventSponsor(
+  token: string,
+  eventId: string,
+  payload: { name: string; tier?: string; website?: string; contactEmail?: string },
+): Promise<JsonRecord> {
+  return backstageRequest<JsonRecord>(`/backstage/events/${encodeURIComponent(eventId)}/sponsors`, token, {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
+export function addEventSpeaker(
+  token: string,
+  eventId: string,
+  payload: { name: string; title?: string; company?: string; linkedinUrl?: string },
+): Promise<JsonRecord> {
+  return backstageRequest<JsonRecord>(`/backstage/events/${encodeURIComponent(eventId)}/speakers`, token, {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
+export function getGeoRecommendations(
+  lat: number,
+  lng: number,
+  radiusKm = 50,
+  token = "",
+): Promise<JsonRecord> {
+  return backstageRequest<JsonRecord>(
+    `/backstage/recommendations?lat=${encodeURIComponent(String(lat))}&lng=${encodeURIComponent(String(lng))}&radiusKm=${encodeURIComponent(String(radiusKm))}`,
+    token,
+  );
+}
+
+export function connectWithEventOrganizer(
+  token: string,
+  eventId: string,
+  payload: { role: "vendor" | "sponsor"; subject: string; message: string },
+): Promise<JsonRecord> {
+  return backstageRequest<JsonRecord>(`/backstage/events/${encodeURIComponent(eventId)}/connect`, token, {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
+export function universalConnect(
+  token: string,
+  payload: {
+    targetType: "vendor" | "sponsor" | "student" | "member" | "organizer";
+    targetId: string;
+    subject: string;
+    message: string;
+  },
+): Promise<JsonRecord> {
+  return backstageRequest<JsonRecord>("/backstage/connect", token, {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
+export function listVendorGoodiesRequests(token: string, city?: string): Promise<JsonRecord> {
+  const qs = city ? `?city=${encodeURIComponent(city)}` : "";
+  return backstageRequest<JsonRecord>(`/backstage/goodies/vendor-requests${qs}`, token);
+}

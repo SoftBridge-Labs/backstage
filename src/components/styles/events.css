@@ -95,3 +95,92 @@
 .my-clubs-tab.is-active::after {
   display: none !important;
 }
+
+/* Event detail RSVP button spacing & alignment */
+.event-detail-action-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.event-detail > .button.button-dark {
+  margin-top: 4px;
+  min-width: 140px;
+}
+
+/* Sticky RSVP bar on /event/[id] */
+.event-sticky-rsvp-bar {
+  position: sticky;
+  bottom: 16px;
+  z-index: 40;
+  margin-top: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 14px 18px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.96);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(25, 31, 24, 0.14);
+  box-shadow: 0 10px 28px rgba(20, 26, 19, 0.12);
+}
+
+.event-sticky-rsvp-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.event-sticky-rsvp-info strong {
+  font-size: 1rem;
+  color: #1c241b;
+}
+
+.event-sticky-rsvp-info span {
+  font-size: 0.82rem;
+  color: #5b6359;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.event-sticky-rsvp-bar .button {
+  min-width: 150px;
+  min-height: 42px;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+@media (max-width: 768px) {
+  .event-sticky-rsvp-bar {
+    bottom: 84px;
+    padding: 12px 14px;
+  }
+}
+
+@media (max-width: 768px) {
+  .event-detail {
+    padding-bottom: 88px !important;
+  }
+
+  .event-sticky-rsvp-bar {
+    position: fixed !important;
+    bottom: 66px !important;
+    left: 12px !important;
+    right: 12px !important;
+    margin-top: 0 !important;
+  }
+}
+
+@media (max-width: 768px) {
+  .event-sticky-rsvp-bar {
+    position: fixed !important;
+    bottom: 72px !important;
+    left: 12px !important;
+    right: 12px !important;
+    z-index: 850 !important;
+  }
+}

@@ -618,3 +618,54 @@
     justify-content: center;
   }
 }
+
+/* Keep all 6 mobile bottom-nav items on one single row */
+@media (max-width: 768px) {
+  .workspace .workspace-nav {
+    flex-wrap: nowrap !important;
+  }
+
+  .workspace .workspace-nav a,
+  .workspace .workspace-nav button {
+    font-size: 0.64rem !important;
+    padding: 5px 1px !important;
+  }
+}
+
+/* Force 6-column single-row grid for mobile bottom nav */
+@media (max-width: 768px) {
+  .workspace .workspace-nav {
+    display: grid !important;
+    grid-template-columns: repeat(6, minmax(0, 1fr)) !important;
+    gap: 2px !important;
+    width: 100% !important;
+  }
+
+  .workspace .workspace-nav > a,
+  .workspace .workspace-nav > button {
+    width: 100% !important;
+    min-width: 0 !important;
+    font-size: 0.62rem !important;
+    padding: 5px 2px !important;
+  }
+}
+
+/* Ensure Google Play badge is visible in mobile topbar */
+@media (max-width: 768px) {
+  .workspace-top-actions {
+    display: flex !important;
+    align-items: center !important;
+    gap: 8px !important;
+    flex-shrink: 0;
+  }
+
+  .topbar-play-badge {
+    display: inline-flex !important;
+    flex-shrink: 0 !important;
+  }
+
+  .topbar-play-badge img {
+    height: 28px !important;
+    width: auto !important;
+  }
+}

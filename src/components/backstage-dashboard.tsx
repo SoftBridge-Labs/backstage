@@ -22,6 +22,7 @@ type View =
   | "explore"
   | "my-clubs"
   | "tickets"
+  | "marketplace"
   | "account"
   | "club"
   | "event"
@@ -264,6 +265,7 @@ const navigation: {
   { id: "explore", label: "Explore clubs", mobileLabel: "Explore", icon: "search", href: "/communities" },
   { id: "my-clubs", label: "Your clubs", mobileLabel: "Clubs", icon: "users", href: "/my-clubs" },
   { id: "tickets", label: "My tickets", mobileLabel: "Tickets", icon: "ticket", href: "/tickets" },
+  { id: "marketplace", label: "Marketplace", mobileLabel: "Market", icon: "sparkles", href: "/marketplace" },
   { id: "account", label: "Account & plan", mobileLabel: "Account", icon: "user", href: "/profile" },
 ];
 
@@ -458,6 +460,17 @@ export default function BackstageDashboard({
   const [selectedEvent, setSelectedEvent] = useState<EventRecord | null>(null);
   const [certificateEvent, setCertificateEvent] = useState<EventRecord | null>(null);
   const [promoteEventTarget, setPromoteEventTarget] = useState<EventRecord | null>(null);
+  const [showAndroidAppSheet, setShowAndroidAppSheet] = useState(false);
+  const [deferredPwaPrompt, setDeferredPwaPrompt] = useState<{ prompt: () => Promise<void> } | null>(null);
+
+  useEffect(() => {
+    const handler = (e: Event) => {
+      e.preventDefault();
+      setDeferredPwaPrompt(e as unknown as { prompt: () => Promise<void> });
+    };
+    window.addEventListener("beforeinstallprompt", handler);
+    return () => window.removeEventListener("beforeinstallprompt", handler);
+  }, []);
   const [members, setMembers] = useState<ClubMember[]>([]);
   const [membersTotal, setMembersTotal] = useState(0);
   const [memberOffset, setMemberOffset] = useState(0);
@@ -2238,8 +2251,22 @@ export default function BackstageDashboard({
 
         {!publicMode && (
           <div className="sidebar-promo">
-            <strong>Have a thing?</strong>
-            <p>There’s a club for it. Or you could start one.</p>
+            <strong>Get Backstage App</strong>
+            <p>Available on Google Play &amp; as an installable Web App.</p>
+            <button
+              aria-label="Get it on Google Play"
+              onClick={() => setShowAndroidAppSheet(true)}
+              style={{ marginTop: 10, background: "transparent", border: "none", padding: 0, cursor: "pointer", display: "block", width: "100%" }}
+              type="button"
+            >
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                alt="Get it on Google Play"
+                height={38}
+                src="/Badge_GetItOnGP_enus_Digital_Fullcolor_GooglePlay.svg"
+                style={{ display: "block", width: 135, height: "auto" }}
+              />
+            </button>
           </div>
         )}
 
@@ -2294,6 +2321,21 @@ export default function BackstageDashboard({
             </strong>
           </div>
           <div className="workspace-top-actions">
+            <button
+              aria-label="Get it on Google Play"
+              className="topbar-play-badge"
+              onClick={() => setShowAndroidAppSheet(true)}
+              style={{ background: "transparent", border: "none", padding: 0, cursor: "pointer", display: "inline-flex", alignItems: "center" }}
+              type="button"
+            >
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                alt="Get it on Google Play"
+                height={28}
+                src="/Badge_GetItOnGP_enus_Digital_Fullcolor_GooglePlay.svg"
+                style={{ display: "block", width: "auto" }}
+              />
+            </button>
             <span className="api-status">
               <i />
               {publicMode ? "Public page" : ""}
@@ -2743,6 +2785,94 @@ export default function BackstageDashboard({
                   : "Proceed to payment · INR 499"}
               </button>
             </div>
+          </div>
+        </div>
+      )}
+      {showAndroidAppSheet && (
+        <div
+          className="bottom-sheet-backdrop"
+          onClick={() => setShowAndroidAppSheet(false)}
+          role="presentation"
+        >
+          <div
+            aria-label="Download Backstage App"
+            aria-modal="true"
+            className="bottom-sheet"
+            onClick={(e) => e.stopPropagation()}
+            role="dialog"
+          >
+            <div className="bottom-sheet-header">
+              <div>
+                <div className="section-eyebrow">AVAILABLE ON GOOGLE PLAY &amp; PWA</div>
+                <h2>Get the Backstage App</h2>
+              </div>
+              <button
+                aria-label="Close"
+                className="dialog-close"
+                onClick={() => setShowAndroidAppSheet(false)}
+                type="button"
+              >
+                ×
+              </button>
+            </div>
+            <p className="bottom-sheet-subtitle">
+              Follow these 2 quick steps to download the Android app on Google Play, or install Backstage directly as a PWA.
+            </p>
+            <ul className="promote-feature-list">
+              <li>
+                <strong>Step 1 · Join SoftBridge Labs Google Group</strong>
+                <span>Required for Play Store access. Join first using your Google account.</span>
+                <a
+                  className="button button-mini button-outline"
+                  href="https://groups.google.com/g/softbridge-labs"
+                  rel="noreferrer"
+                  style={{ marginTop: 8, width: "fit-content" }}
+                  target="_blank"
+                >
+                  Join Google Group <Icon name="arrow-up-right" size={14} />
+                </a>
+              </li>
+              <li>
+                <strong>Step 2 · Download on Google Play</strong>
+                <span>Once you’ve joined the group, install Backstage from Google Play Store.</span>
+                <a
+                  href="https://play.google.com/store/apps/details?id=in.softbridgelabs.backstage"
+                  rel="noreferrer"
+                  style={{ marginTop: 8, display: "inline-block" }}
+                  target="_blank"
+                >
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    alt="Get it on Google Play"
+                    height={44}
+                    src="/Badge_GetItOnGP_enus_Digital_Fullcolor_GooglePlay.svg"
+                    style={{ display: "block", width: 155, height: "auto" }}
+                  />
+                </a>
+              </li>
+              <li>
+                <strong>Install Web App (PWA)</strong>
+                <span>Add Backstage to your home screen for fast app-like access on any device.</span>
+                <button
+                  className="button button-mini button-outline"
+                  onClick={async () => {
+                    if (deferredPwaPrompt) {
+                      await deferredPwaPrompt.prompt();
+                      setDeferredPwaPrompt(null);
+                    } else {
+                      setNotice({
+                        kind: "success",
+                        message: "Use your browser menu → “Install app” or “Add to Home Screen” to install Backstage as a PWA.",
+                      });
+                    }
+                  }}
+                  style={{ marginTop: 8, width: "fit-content" }}
+                  type="button"
+                >
+                  {deferredPwaPrompt ? "Install PWA now" : "How to install PWA"}
+                </button>
+              </li>
+            </ul>
           </div>
         </div>
       )}
@@ -4649,21 +4779,41 @@ function EventDetailView({
           </div>
         </section>
       )}
-      {!publicMode && !canManage && canRegister && !alreadyRegistered && !isPendingApproval && (
-        <button
-          className="button button-dark"
-          disabled={busy}
-          onClick={() => onRsvp(event)}
-          type="button"
-        >
-          {busy
-            ? "Please wait…"
-            : isPendingPayment
-              ? "Pay to confirm"
-              : event.inviteOnly
-                ? rsvpStatus === "REJECTED" ? "Request again" : "Request to attend"
-                : paid ? "Get ticket" : "RSVP"}
-        </button>
+      {!canManage && (canRegister || alreadyRegistered || isPendingApproval) && (
+        <div className="event-sticky-rsvp-bar">
+          <div className="event-sticky-rsvp-info">
+            <strong>{paid ? `${event.pricing?.currency || "INR"} ${event.pricing?.amount ?? ""}` : "Free event"}</strong>
+            <span>{formatDate(event.startsAt)}</span>
+          </div>
+          {alreadyRegistered && event.myRsvp?.ticketCode ? (
+            <Link className="button button-dark" href={`/tickets/${encodeURIComponent(event.myRsvp.ticketCode)}`}>
+              View your ticket
+            </Link>
+          ) : isPendingApproval ? (
+            <span className="event-preview-approval">Awaiting approval</span>
+          ) : (
+            <button
+              className="button button-dark"
+              disabled={busy}
+              onClick={() => {
+                if (publicMode) {
+                  window.location.href = `/?next=${encodeURIComponent(window.location.pathname)}`;
+                  return;
+                }
+                onRsvp(event);
+              }}
+              type="button"
+            >
+              {busy
+                ? "Please wait…"
+                : isPendingPayment
+                  ? "Pay to confirm"
+                  : event.inviteOnly
+                    ? rsvpStatus === "REJECTED" ? "Request again" : "Request to attend"
+                    : paid ? "Get ticket" : "RSVP"}
+            </button>
+          )}
+        </div>
       )}
     </article>
   );
@@ -4744,6 +4894,28 @@ function TicketDetailView({
           <dd>{ticket.event?.locationOrUrl || "Not provided"}</dd>
         </div>
       </dl>
+      {ticket.ticketCode && (
+        <div
+          style={{
+            margin: "16px auto 12px",
+            padding: 14,
+            background: "#ffffff",
+            borderRadius: 16,
+            border: "1px solid rgba(25, 31, 24, 0.12)",
+            width: "fit-content",
+            boxShadow: "0 4px 16px rgba(20, 26, 19, 0.06)",
+          }}
+        >
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            alt={`Ticket QR code for ${ticket.ticketCode}`}
+            height={180}
+            src={`https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(ticket.ticketCode)}`}
+            style={{ display: "block", borderRadius: 8 }}
+            width={180}
+          />
+        </div>
+      )}
       <strong className="ticket-detail-code">{ticket.ticketCode}</strong>
       <span className={`ticket-status ${(ticket.status || "").toLowerCase()}`}>
         {ticketStatusLabel(ticket.status)}
@@ -4878,8 +5050,19 @@ function EventCard({
             {!publicMode && isPendingApproval && (
               <span className="event-preview-approval">Pending approval</span>
             )}
-            {!publicMode && !canManage && canRegister && !alreadyRegistered && !isPendingApproval && (
-              <button className="button button-mini" disabled={busy} onClick={onRsvp} type="button">
+            {!canManage && canRegister && !alreadyRegistered && !isPendingApproval && (
+              <button
+                className="button button-mini"
+                disabled={busy}
+                onClick={() => {
+                  if (publicMode) {
+                    window.location.href = `/?next=${encodeURIComponent(window.location.pathname)}`;
+                    return;
+                  }
+                  onRsvp();
+                }}
+                type="button"
+              >
                 {busy
                   ? "Please wait…"
                   : isPendingPayment
