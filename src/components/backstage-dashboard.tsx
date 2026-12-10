@@ -1942,7 +1942,7 @@ export default function BackstageDashboard({
     );
   }
 
-  async function upgradePlan() {
+  async function upgradePlan(planKey: "pro_monthly" | "pro_yearly" = "pro_monthly") {
     setBusyAction("upgrade");
     let checkoutOpened = false;
     try {
@@ -1951,7 +1951,7 @@ export default function BackstageDashboard({
         token,
         {
           method: "POST",
-          body: JSON.stringify({ amount: 399, days: 30, currency: "INR" }),
+          body: JSON.stringify({ planKey }),
         },
       );
       const order = responseEntity<CheckoutOrder>(orderResponse, "order");
@@ -1969,7 +1969,7 @@ export default function BackstageDashboard({
         amount: order.amount,
         currency: order.currency,
         name: "Backstage by SoftBridge Labs",
-        description: "Backstage Pro · 30 days",
+        description: planKey === "pro_yearly" ? "Backstage Pro · 365 days" : "Backstage Pro · 30 days",
         order_id: order.id,
         modal: {
           ondismiss: () => setBusyAction(""),
@@ -1981,7 +1981,7 @@ export default function BackstageDashboard({
               token,
               {
                 method: "POST",
-                body: JSON.stringify({ days: 30, ...payment }),
+                body: JSON.stringify({ ...payment }),
               },
             );
             await refreshAccount();
@@ -5200,7 +5200,7 @@ function AccountView({
   isLoadingUsage: boolean;
   isUpgrading: boolean;
   name: string;
-  onUpgrade: () => void;
+  onUpgrade: (planKey?: "pro_monthly" | "pro_yearly") => void;
   isSavingPromotionPreference: boolean;
   onPromotionEmailPreferenceChange: (enabled: boolean) => void;
   onSignOut: () => void;
@@ -5260,14 +5260,24 @@ function AccountView({
               <strong>Make more room for your community.</strong>
               <p>Backstage Pro · ₹399 for 30 days</p>
             </div>
-            <button
-              className="button button-dark"
-              disabled={isUpgrading}
-              onClick={onUpgrade}
-              type="button"
-            >
-              {isUpgrading ? "Opening checkout…" : "Get Backstage Pro"}
-            </button>
+            <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
+              <button
+                className="button button-dark"
+                disabled={isUpgrading}
+                onClick={() => onUpgrade("pro_monthly")}
+                type="button"
+              >
+                {isUpgrading ? "Opening checkout…" : "Pro Monthly · ₹199"}
+              </button>
+              <button
+                className="button button-outline"
+                disabled={isUpgrading}
+                onClick={() => onUpgrade("pro_yearly")}
+                type="button"
+              >
+                {isUpgrading ? "Opening checkout…" : "Pro Yearly · ₹1,999"}
+              </button>
+            </div>
           </div>
         )}
         <div className="account-plan-foot">
