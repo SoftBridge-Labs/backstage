@@ -285,3 +285,111 @@
   object-fit: cover;
   flex-shrink: 0;
 }
+
+/* Unified Search Bar Redesign (Desktop & Mobile) across /dashboard, /communities, /marketplace */
+.home-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 6px 6px 14px;
+  border-radius: 16px;
+  background: #ffffff;
+  border: 1px solid rgba(25, 31, 24, 0.12);
+  box-shadow: 0 4px 16px rgba(20, 26, 19, 0.05);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.home-search:focus-within,
+.club-search:focus-within {
+  border-color: #1c241b;
+  box-shadow: 0 6px 20px rgba(20, 26, 19, 0.08);
+}
+
+.home-search .search-field,
+.home-search label {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.home-search input {
+  width: 100%;
+  border: none !important;
+  background: transparent !important;
+  padding: 8px 0;
+  outline: none;
+  font-size: 0.95rem;
+}
+
+.home-search .button {
+  flex-shrink: 0;
+  min-height: 40px;
+  padding: 0 18px;
+  border-radius: 12px;
+}
+
+.club-search .search-field:focus-within,
+.club-search .filter-field:focus-within {
+  background: #ffffff;
+  border-color: #1c241b;
+}
+
+@media (max-width: 768px) {
+  .home-search {
+    padding: 6px 6px 6px 12px;
+  }
+
+  .home-search .button {
+    min-height: 38px;
+    padding: 0 14px;
+    font-size: 0.85rem;
+  }
+
+  .club-search {
+    flex-direction: column;
+    align-items: stretch;
+    padding: 10px;
+    gap: 8px;
+  }
+
+  .club-search .search-field,
+  .club-search .filters-toggle,
+  .club-search > .button {
+    width: 100%;
+    flex: none;
+  }
+
+  .club-search .club-search-filters {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    width: 100%;
+    flex: none;
+  }
+}
+
+/* Fix search bar order, equal field heights, and remove double border on .home-search */
+.club-search > * {
+  order: 0 !important;
+}
+
+.club-search > .button {
+  order: 99 !important;
+  height: 52px !important;
+  box-sizing: border-box;
+}
+
+.club-search .search-field,
+.club-search .filter-field {
+  height: 52px !important;
+  box-sizing: border-box;
+}
+
+.home-search {
+  border: none !important;
+  box-shadow: none !important;
+  background: transparent !important;
+  padding: 0 !important;
+}

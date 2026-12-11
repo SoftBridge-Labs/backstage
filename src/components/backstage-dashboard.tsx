@@ -461,6 +461,9 @@ export default function BackstageDashboard({
   const [certificateEvent, setCertificateEvent] = useState<EventRecord | null>(null);
   const [promoteEventTarget, setPromoteEventTarget] = useState<EventRecord | null>(null);
   const [showAndroidAppSheet, setShowAndroidAppSheet] = useState(false);
+  const [joinedGroupStep, setJoinedGroupStep] = useState(false);
+  const [downloadedAppStep, setDownloadedAppStep] = useState(false);
+  const [claimingTrial, setClaimingTrial] = useState(false);
   const [deferredPwaPrompt, setDeferredPwaPrompt] = useState<{ prompt: () => Promise<void> } | null>(null);
 
   useEffect(() => {
@@ -2251,8 +2254,8 @@ export default function BackstageDashboard({
 
         {!publicMode && (
           <div className="sidebar-promo">
-            <strong>Get Backstage App</strong>
-            <p>Available on Google Play &amp; as an installable Web App.</p>
+            <strong>{plan?.isPaid ? "Get Backstage App" : "Unlock 1-mo Pro Free"}</strong>
+            <p>{plan?.isPaid ? "Available on Google Play & as an installable Web App." : "Join our Google Group & get the Android app to unlock 1 month Pro free."}</p>
             <button
               aria-label="Get it on Google Play"
               onClick={() => setShowAndroidAppSheet(true)}
@@ -2310,6 +2313,16 @@ export default function BackstageDashboard({
       </aside>
 
       <main className="workspace-main">
+        {!publicMode && !plan?.isPaid && (
+          <button
+            className="offer-status-bar"
+            onClick={() => setShowAndroidAppSheet(true)}
+            type="button"
+          >
+            <span>🎁 Unlock Backstage Pro free for 1 month — Join Google Group &amp; download the Android app</span>
+            <strong>View steps →</strong>
+          </button>
+        )}
         <header className="workspace-topbar">
           <div className="topbar-breadcrumb">
             <span>Backstage</span>
@@ -2619,6 +2632,7 @@ export default function BackstageDashboard({
               name={name}
               isUpgrading={busyAction === "upgrade"}
               onUpgrade={upgradePlan}
+              onOpenAppTrial={() => setShowAndroidAppSheet(true)}
               onSignOut={() => onSignOut?.()}
               plan={plan}
               usage={usage}
@@ -2816,7 +2830,7 @@ export default function BackstageDashboard({
               </button>
             </div>
             <p className="bottom-sheet-subtitle">
-              Follow these 2 quick steps to download the Android app on Google Play, or install Backstage directly as a PWA.
+              Join our Google Group &amp; download the Android app to <strong>unlock Backstage Pro free for 1 month</strong> as a trial.
             </p>
             <ul className="promote-feature-list">
               <li>
@@ -2825,11 +2839,12 @@ export default function BackstageDashboard({
                 <a
                   className="button button-mini button-outline"
                   href="https://groups.google.com/g/softbridge-labs"
+                  onClick={() => setJoinedGroupStep(true)}
                   rel="noreferrer"
                   style={{ marginTop: 8, width: "fit-content" }}
                   target="_blank"
                 >
-                  Join Google Group <Icon name="arrow-up-right" size={14} />
+                  {joinedGroupStep ? "Joined Google Group ✓" : "Join Google Group"} <Icon name="arrow-up-right" size={14} />
                 </a>
               </li>
               <li>
@@ -2837,6 +2852,7 @@ export default function BackstageDashboard({
                 <span>Once you’ve joined the group, install Backstage from Google Play Store.</span>
                 <a
                   href="https://play.google.com/store/apps/details?id=in.softbridgelabs.backstage"
+                  onClick={() => setDownloadedAppStep(true)}
                   rel="noreferrer"
                   style={{ marginTop: 8, display: "inline-block" }}
                   target="_blank"
@@ -2849,6 +2865,41 @@ export default function BackstageDashboard({
                     style={{ display: "block", width: 155, height: "auto" }}
                   />
                 </a>
+              </li>
+              <li>
+                <strong>Step 3 · Unlock 1-Month Backstage Pro Trial</strong>
+                <span>Complete Steps 1 &amp; 2, then claim your free 30-day Pro upgrade.</span>
+                <button
+                  className="button button-mini button-dark"
+                  disabled={claimingTrial || !joinedGroupStep || !downloadedAppStep || Boolean(plan?.isPaid)}
+                  onClick={async () => {
+                    setClaimingTrial(true);
+                    try {
+                      const res = await backstageRequest<JsonRecord>("/backstage/billing/claim-app-trial", token, {
+                        method: "POST",
+                        body: JSON.stringify({}),
+                      });
+                      await refreshAccount();
+                      setShowAndroidAppSheet(false);
+                      setNotice({
+                        kind: "success",
+                        message: typeof res.message === "string" ? res.message : "Backstage Pro 1-month trial unlocked!",
+                      });
+                    } catch (err) {
+                      handleApiError(err);
+                    } finally {
+                      setClaimingTrial(false);
+                    }
+                  }}
+                  style={{ marginTop: 8, width: "fit-content" }}
+                  type="button"
+                >
+                  {plan?.isPaid
+                    ? "Backstage Pro Active ✓"
+                    : claimingTrial
+                      ? "Unlocking Pro…"
+                      : "Claim 1-Month Free Pro Trial"}
+                </button>
               </li>
               <li>
                 <strong>Install Web App (PWA)</strong>
@@ -5188,6 +5239,7 @@ function AccountView({
   isUpgrading,
   name,
   onUpgrade,
+  onOpenAppTrial,
   isSavingPromotionPreference,
   onPromotionEmailPreferenceChange,
   onSignOut,
@@ -5201,6 +5253,7 @@ function AccountView({
   isUpgrading: boolean;
   name: string;
   onUpgrade: (planKey?: "pro_monthly" | "pro_yearly") => void;
+  onOpenAppTrial: () => void;
   isSavingPromotionPreference: boolean;
   onPromotionEmailPreferenceChange: (enabled: boolean) => void;
   onSignOut: () => void;
@@ -5276,6 +5329,13 @@ function AccountView({
                 type="button"
               >
                 {isUpgrading ? "Opening checkout…" : "Pro Yearly · ₹1,999"}
+              </button>
+              <button
+                className="button button-outline"
+                onClick={onOpenAppTrial}
+                type="button"
+              >
+                Unlock 1-Mo Free (App Offer)
               </button>
             </div>
           </div>
