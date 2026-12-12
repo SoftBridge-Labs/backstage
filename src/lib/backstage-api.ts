@@ -436,3 +436,38 @@ export function listVendorGoodiesRequests(token: string, city?: string): Promise
   const qs = city ? `?city=${encodeURIComponent(city)}` : "";
   return backstageRequest<JsonRecord>(`/backstage/goodies/vendor-requests${qs}`, token);
 }
+
+export type SoftBridgeForm = {
+  formId: string;
+  title: string;
+  url: string;
+};
+
+export function listMyForms(token: string): Promise<JsonRecord> {
+  return backstageRequest<JsonRecord>("/backstage/my-forms", token);
+}
+
+export function linkEventForm(
+  eventId: string,
+  payload: { formId: string; title: string; url?: string },
+  token: string,
+): Promise<JsonRecord> {
+  return backstageRequest<JsonRecord>(
+    `/backstage/events/${encodeURIComponent(eventId)}/link-form`,
+    token,
+    {
+      method: "POST",
+      body: JSON.stringify(payload),
+    },
+  );
+}
+
+export function unlinkEventForm(eventId: string, token: string): Promise<JsonRecord> {
+  return backstageRequest<JsonRecord>(
+    `/backstage/events/${encodeURIComponent(eventId)}/link-form`,
+    token,
+    {
+      method: "DELETE",
+    },
+  );
+}

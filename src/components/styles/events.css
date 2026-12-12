@@ -184,3 +184,9 @@
     z-index: 850 !important;
   }
 }
+
+.event-card.is-featured {
+  border: 2px solid var(--orange, #e7754d);
+  background: rgba(231, 117, 77, 0.06);
+}
+

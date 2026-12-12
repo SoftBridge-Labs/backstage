@@ -10,11 +10,15 @@ import {
   ApiError,
   backstageRequest,
   cdnFileUrl,
+  linkEventForm,
+  listMyForms,
   responseEntity,
   responseList,
   sendBackstagePush,
+  unlinkEventForm,
   uploadCdnImage,
   type JsonRecord,
+  type SoftBridgeForm,
 } from "@/lib/backstage-api";
 import "./backstage-dashboard.css";
 
@@ -153,8 +157,11 @@ type EventRecord = {
   status?: "published" | "draft" | "cancelled";
   archivedAt?: string | null;
   featuredUntil?: string | null;
+  isFeatured?: boolean;
+  featured?: boolean;
   rsvpCount?: number;
   myRsvp?: { ticketCode?: string; status?: string } | null;
+  linkedForm?: SoftBridgeForm | null;
   pageCustomization?: PageCustomization;
   community?: {
     name?: string;
@@ -2633,6 +2640,10 @@ export default function BackstageDashboard({
               onSendCertificates={() => {
                 if (selectedEvent) setCertificateEvent(selectedEvent);
               }}
+              token={token}
+              onLinkedFormChange={(linkedForm) => {
+                setSelectedEvent((prev) => (prev ? { ...prev, linkedForm } : prev));
+              }}
             />
           )}
           {view === "tickets" && (
@@ -4516,6 +4527,8 @@ function EventDetailView({
   onShare,
   onSaveEvent,
   savedEvents,
+  token,
+  onLinkedFormChange,
 }: {
   busy: boolean;
   event: EventRecord | null;
@@ -4537,7 +4550,71 @@ function EventDetailView({
   onShare: () => void;
   onSaveEvent?: (event: EventRecord) => void;
   savedEvents: EventRecord[];
+  token: string;
+  onLinkedFormChange: (linkedForm: SoftBridgeForm | null) => void;
 }) {
+  const [formsOpen, setFormsOpen] = useState(false);
+  const [myForms, setMyForms] = useState<SoftBridgeForm[]>([]);
+  const [formsLoading, setFormsLoading] = useState(false);
+  const [formsError, setFormsError] = useState("");
+  const [selectedFormId, setSelectedFormId] = useState("");
+  const [formBusy, setFormBusy] = useState(false);
+
+  async function handleOpenFormPicker() {
+    setFormsOpen(true);
+    if (myForms.length > 0 || formsLoading) return;
+    setFormsLoading(true);
+    setFormsError("");
+    try {
+      const res = await listMyForms(token);
+      const forms = responseList<SoftBridgeForm>(res, "forms");
+      setMyForms(forms);
+      if (forms[0]?.formId) setSelectedFormId(forms[0].formId);
+    } catch (err) {
+      setFormsError(getErrorMessage(err));
+    } finally {
+      setFormsLoading(false);
+    }
+  }
+
+  async function handleLinkForm() {
+    if (!event) return;
+    const id = eventIdentifier(event);
+    const chosen = myForms.find((f) => f.formId === selectedFormId);
+    if (!id || !chosen) return;
+    setFormBusy(true);
+    setFormsError("");
+    try {
+      const res = await linkEventForm(
+        id,
+        { formId: chosen.formId, title: chosen.title, url: chosen.url },
+        token,
+      );
+      const linked = responseEntity<SoftBridgeForm>(res, "linkedForm") || chosen;
+      onLinkedFormChange(linked);
+      setFormsOpen(false);
+    } catch (err) {
+      setFormsError(getErrorMessage(err));
+    } finally {
+      setFormBusy(false);
+    }
+  }
+
+  async function handleUnlinkForm() {
+    if (!event) return;
+    const id = eventIdentifier(event);
+    if (!id) return;
+    setFormBusy(true);
+    setFormsError("");
+    try {
+      await unlinkEventForm(id, token);
+      onLinkedFormChange(null);
+    } catch (err) {
+      setFormsError(getErrorMessage(err));
+    } finally {
+      setFormBusy(false);
+    }
+  }
   if (isLoading || !event) {
     return (
       <div className="loading-panel">
@@ -4671,6 +4748,16 @@ function EventDetailView({
               <Icon name="heart" size={16} filled={savedEvents.some((saved) => eventIdentifier(saved) === eventIdentifier(event))} /> Save event
             </button>
           )}
+          {event.linkedForm?.url && (
+            <a
+              className="button button-dark"
+              href={event.linkedForm.url}
+              rel="noopener noreferrer"
+              target="_blank"
+            >
+              {event.linkedForm.title || "Open SoftBridge Form"} <Icon name="arrow-up-right" size={16} />
+            </a>
+          )}
         </div>
       )}
       {!publicMode && canManage && !event.archivedAt && (
@@ -4695,6 +4782,80 @@ function EventDetailView({
             >
               {busyAction === `promote-event:${eventIdentifier(event)}` ? "Opening checkout…" : isFeatured ? "Extend promotion · INR 499" : "Promote · INR 499"}
             </button>
+          )}
+        </div>
+      )}
+      {!publicMode && canManage && !event.archivedAt && (
+        <div className="rsvp-state-panel" style={{ marginTop: 14 }}>
+          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, flexWrap: "wrap" }}>
+            <div>
+              <strong>SoftBridge Form</strong>
+              <div style={{ fontSize: "0.85rem", opacity: 0.8 }}>
+                {event.linkedForm
+                  ? `Linked: ${event.linkedForm.title}`
+                  : "Cross-link a SoftBridge Form for custom registrations, speaker applications, or feedback."}
+              </div>
+            </div>
+            <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
+              {event.linkedForm ? (
+                <button
+                  className="button button-outline button-small"
+                  disabled={formBusy}
+                  onClick={() => void handleUnlinkForm()}
+                  type="button"
+                >
+                  {formBusy ? "Unlinking…" : "Unlink form"}
+                </button>
+              ) : (
+                <button
+                  className="button button-outline button-small"
+                  onClick={() => void handleOpenFormPicker()}
+                  type="button"
+                >
+                  Link SoftBridge Form
+                </button>
+              )}
+            </div>
+          </div>
+          {formsOpen && !event.linkedForm && (
+            <div style={{ marginTop: 12, display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
+              {formsLoading ? (
+                <span>Loading your SoftBridge Forms…</span>
+              ) : myForms.length > 0 ? (
+                <>
+                  <select
+                    aria-label="Select a SoftBridge Form"
+                    onChange={(e) => {
+                      if (e.target.value === "__create_new__") {
+                        window.open("https://forms.softbridgelabs.in/", "_blank", "noopener,noreferrer");
+                        return;
+                      }
+                      setSelectedFormId(e.target.value);
+                    }}
+                    value={selectedFormId}
+                    style={{ minWidth: 220 }}
+                  >
+                    {myForms.map((form) => (
+                      <option key={form.formId} value={form.formId}>
+                        {form.title}
+                      </option>
+                    ))}
+                    <option value="__create_new__">+ Create new SoftBridge Form…</option>
+                  </select>
+                  <button
+                    className="button button-dark button-small"
+                    disabled={formBusy || !selectedFormId}
+                    onClick={() => void handleLinkForm()}
+                    type="button"
+                  >
+                    {formBusy ? "Linking…" : "Link form"}
+                  </button>
+                </>
+              ) : (
+                <span>No SoftBridge Forms found on your account.</span>
+              )}
+              {formsError && <span style={{ color: "#b42318", fontSize: "0.85rem" }}>{formsError}</span>}
+            </div>
           )}
         </div>
       )}
@@ -5054,7 +5215,7 @@ function EventCard({
   const isPendingApproval = rsvpStatus === "PENDING_APPROVAL";
   const isPendingPayment = rsvpStatus === "PENDING_PAYMENT";
   return (
-    <article className="event-card">
+    <article className={`event-card ${isFeatured ? "is-featured" : ""}`}>
       {event.bannerFileName && (
         <Image
           alt={`${event.title} banner`}
