@@ -4,10 +4,24 @@ import { AuthProvider } from "@/components/auth-provider";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Backstage | Find your people, make plans together",
+  metadataBase: new URL("https://backstage.softbridgelabs.in"),
+  title: {
+    default: "Backstage | Best Event Hosting & Community Platform",
+    template: "%s | Backstage",
+  },
   description:
-    "Discover communities, join clubs aligned with your interests, and make meaningful plans with people who get it. Backstage connects you with your corner of the world.",
-  keywords: ["communities", "clubs", "events", "social", "networking", "meetups", "groups"],
+    "Host events, sell tickets, manage RSVPs, and grow your community on Backstage — the modern event hosting platform by SoftBridge Labs.",
+  keywords: [
+    "best event hosting platform",
+    "event hosting platform",
+    "community event platform",
+    "host events online",
+    "RSVP management",
+    "sell event tickets",
+    "communities",
+    "clubs",
+    "meetups",
+  ],
   authors: [{ name: "SoftBridge Labs" }],
   creator: "SoftBridge Labs",
   publisher: "SoftBridge Labs",
@@ -77,6 +91,40 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <link rel="canonical" href="https://backstage.softbridgelabs.in" />
       </head>
       <body>
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify({
+              "@context": "https://schema.org",
+              "@graph": [
+                {
+                  "@type": "WebSite",
+                  name: "Backstage",
+                  url: "https://backstage.softbridgelabs.in",
+                  potentialAction: {
+                    "@type": "SearchAction",
+                    target: "https://backstage.softbridgelabs.in/communities?q={search_term_string}",
+                    "query-input": "required name=search_term_string",
+                  },
+                },
+                {
+                  "@type": "SoftwareApplication",
+                  name: "Backstage by SoftBridge Labs",
+                  applicationCategory: "BusinessApplication",
+                  operatingSystem: "Web, Android",
+                  url: "https://backstage.softbridgelabs.in",
+                  description:
+                    "Event hosting and community platform for organizing events, managing RSVPs and tickets, and discovering local communities and event vendors.",
+                  offers: {
+                    "@type": "Offer",
+                    price: "0",
+                    priceCurrency: "INR",
+                  },
+                },
+              ],
+            }),
+          }}
+        />
         <AuthProvider>{children}</AuthProvider>
       </body>
     </html>

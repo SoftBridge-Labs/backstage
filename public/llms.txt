@@ -1,0 +1,16 @@
+# Backstage by SoftBridge Labs
+
+> Backstage is an event hosting and community platform for organizers, clubs, and attendees. Host in-person or online events, sell tickets, manage RSVPs and check-ins, cross-link SoftBridge Forms, and discover local communities and event vendors.
+
+## Core Capabilities
+- **Event Hosting & Ticketing**: Publish free or paid events, manage capacities, approve RSVPs, issue QR tickets, and check in attendees.
+- **Community & Club Management**: Build dedicated community pages with member directories, analytics, broadcasts, and co-organizers.
+- **Event Marketplace**: Connect with local event vendors, sponsors, and goodies suppliers.
+- **SoftBridge Forms Integration**: Cross-link custom registration, speaker application, and feedback forms to any event.
+
+## Key Public Pages
+- [Home](https://backstage.softbridgelabs.in/): Overview of Backstage event hosting and community tools.
+- [Explore Communities](https://backstage.softbridgelabs.in/communities): Browse public clubs and upcoming events by topic or city.
+- [Marketplace](https://backstage.softbridgelabs.in/marketplace): Discover local event vendors, sponsors, and goodies.
+- [Public Community Pages](https://backstage.softbridgelabs.in/community/{slug}): Individual community hubs and their upcoming events.
+- [Public Event Pages](https://backstage.softbridgelabs.in/event/{id}): Event details, schedules, pricing, and RSVP/ticket links.
