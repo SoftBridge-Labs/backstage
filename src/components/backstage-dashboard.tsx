@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Icon, { type IconName } from "@/components/backstage-icon";
+import QuickCreateMenu from "@/components/quick-create-menu";
 import {
   ApiError,
   backstageRequest,
@@ -634,7 +635,14 @@ export default function BackstageDashboard({
         });
     }
 
-    void refreshClubs();
+    const initialQuery =
+      initialView === "explore" && typeof window !== "undefined"
+        ? new URLSearchParams(window.location.search).get("q") || ""
+        : "";
+    if (initialQuery) {
+      setSearch(initialQuery);
+    }
+    void refreshClubs(initialQuery);
     return () => {
       active = false;
     };
@@ -2198,6 +2206,18 @@ export default function BackstageDashboard({
     }
   }
 
+  const manageableQuickCreateClubs = useMemo(
+    () =>
+      myClubs
+        .filter((club) => canManageClubEvents(club) && Boolean(clubIdentifier(club)))
+        .map((club) => ({
+          id: clubIdentifier(club),
+          slug: club.slug,
+          name: club.name,
+        })),
+    [myClubs],
+  );
+
   return (
     <div className="workspace">
       <aside className={`workspace-sidebar ${publicMode ? "is-public" : ""}`}>
@@ -2349,18 +2369,15 @@ export default function BackstageDashboard({
                 style={{ display: "block", width: "auto" }}
               />
             </button>
-            <span className="api-status">
-              <i />
-              {publicMode ? "Public page" : ""}
-            </span>
-            {!publicMode && <button
-              aria-label="Create a club"
-              className="button button-primary button-small"
-              onClick={() => setView("new-club")}
-              type="button"
-            >
-              <Icon name="plus" size={16} /> <span>Create a club</span>
-            </button>}
+            {publicMode && (
+              <span className="api-status">
+                <i />
+                Public page
+              </span>
+            )}
+            {!publicMode && (
+              <QuickCreateMenu manageableClubs={manageableQuickCreateClubs} />
+            )}
           </div>
         </header>
 
@@ -2415,7 +2432,6 @@ export default function BackstageDashboard({
               hostedClubCount={hostedClubCount}
               name={name}
               plan={planLabel}
-              onCreateClub={() => setView("new-club")}
               onOpenClub={openClub}
               events={upcomingEvents}
               groupEvents={groupEvents}
@@ -2437,9 +2453,12 @@ export default function BackstageDashboard({
               search={search}
               onSearchChange={setSearch}
               onSearchSubmit={(query) => {
-                setSearch(query);
-                void refreshClubs(query);
-                setView("explore");
+                const trimmed = query.trim();
+                router.push(
+                  trimmed
+                    ? `/communities?q=${encodeURIComponent(trimmed)}`
+                    : "/communities",
+                );
               }}
             />
           )}
@@ -2957,7 +2976,6 @@ function OverviewView({
   hostedClubCount,
   isLoadingEvents,
   name,
-  onCreateClub,
   onFeedTabChange,
   onOpenClub,
   onOpenEvent,
@@ -2990,7 +3008,6 @@ function OverviewView({
   onFeedTabChange: (tab: "for-you" | "groups") => void;
   onOpenEvent: (event: EventRecord) => void;
   onViewTickets: () => void;
-  onCreateClub: () => void;
   onOpenClub: (club: Club) => void;
 }) {
   const activeEvents = activeTab === "going" ? tickets : savedEvents;
@@ -3012,7 +3029,7 @@ function OverviewView({
             <input
               id="home-community-search"
               onChange={(event) => onSearchChange(event.target.value)}
-              placeholder="Search by interest, community, or topic"
+              placeholder="Search clubs, topics, or cities"
               value={search}
             />
             <button className="button button-dark" type="submit">Search</button>
@@ -3028,9 +3045,9 @@ function OverviewView({
             <h1>Find your next good thing</h1>
             <p>Meet people nearby, learn something new, and show up for what you love.</p>
           </div>
-          <button className="button button-outline" onClick={onCreateClub} type="button">
-            Start a community
-          </button>
+          <Link className="button button-outline" href="/communities">
+            Browse clubs
+          </Link>
         </div>
 
         <div className="home-feed-tabs" role="tablist" aria-label="Event recommendations">
@@ -3095,7 +3112,6 @@ function OverviewView({
               <div className="section-eyebrow">YOUR PEOPLE</div>
               <h2>Communities you’re part of</h2>
             </div>
-            <button className="inline-link" onClick={onCreateClub} type="button">Start one <Icon name="arrow-right" size={15} /></button>
           </div>
           {clubsYouBelongTo.length ? (
             <div className="home-groups-list">

@@ -5,7 +5,9 @@ import { useEffect, useState } from "react";
 import type { FormEvent, KeyboardEvent } from "react";
 import { useAuth } from "@/components/auth-provider";
 import Icon, { type IconName } from "@/components/backstage-icon";
+import QuickCreateMenu, { type QuickCreateClub } from "@/components/quick-create-menu";
 import {
+  backstageRequest,
   createSponsorListing,
   createVendorListing,
   createVendorOrder,
@@ -169,6 +171,95 @@ export default function MarketplacePage() {
   const [contactMessage, setContactMessage] = useState("");
   const [contactEventTitle, setContactEventTitle] = useState("");
   const [contactBusy, setContactBusy] = useState(false);
+  const [manageableClubs, setManageableClubs] = useState<QuickCreateClub[]>([]);
+  const [planLabel, setPlanLabel] = useState("FREE");
+  const [avatarUrl, setAvatarUrl] = useState("");
+
+  useEffect(() => {
+    let active = true;
+    queueMicrotask(() => {
+      if (!active) return;
+      try {
+        const rawAccount = localStorage.getItem("backstage_account_profile");
+        if (rawAccount) {
+          const parsed = JSON.parse(rawAccount) as {
+            account?: { backstagePaid?: boolean; avatar_url?: string; avatarUrl?: string; photoURL?: string; photoUrl?: string };
+            plan?: { planCode?: string; isPaid?: boolean };
+          };
+          const code = parsed.plan?.planCode || (parsed.plan?.isPaid || parsed.account?.backstagePaid ? "PAID_PRO" : "FREE");
+          setPlanLabel(code);
+          const av = parsed.account?.avatar_url || parsed.account?.avatarUrl || parsed.account?.photoURL || parsed.account?.photoUrl || "";
+          if (av) setAvatarUrl(av);
+        }
+        const rawClubs = localStorage.getItem("backstage_my_clubs");
+        if (rawClubs) {
+          const clubs = JSON.parse(rawClubs) as Array<JsonRecord>;
+          const manageable = clubs
+            .filter((club) => {
+              const role = String(club.role || club.membershipRole || "").toUpperCase();
+              return Boolean(
+                club.isOwner ||
+                  club.isOrganizer ||
+                  club.isCreator ||
+                  ["OWNER", "ORGANIZER", "CREATOR", "ADMIN", "CO_ORGANIZER"].includes(role),
+              );
+            })
+            .map((club) => ({
+              id: String(club.id || club._id || ""),
+              slug: typeof club.slug === "string" ? club.slug : undefined,
+              name: String(club.name || "Club"),
+            }))
+            .filter((club) => Boolean(club.id));
+          setManageableClubs(manageable);
+        }
+      } catch {
+        // Ignore malformed localStorage cache.
+      }
+    });
+
+    if (!token) {
+      return () => {
+        active = false;
+      };
+    }
+    void backstageRequest<JsonRecord>("/backstage/me", token)
+      .then((res) => {
+        if (!active) return;
+        const plan = res.plan as { planCode?: string; isPaid?: boolean } | undefined;
+        const account = res.user as { backstagePaid?: boolean; avatar_url?: string; avatarUrl?: string; photoURL?: string; photoUrl?: string } | undefined;
+        const code = plan?.planCode || (plan?.isPaid || account?.backstagePaid ? "PAID_PRO" : "FREE");
+        setPlanLabel(code);
+        const av = account?.avatar_url || account?.avatarUrl || account?.photoURL || account?.photoUrl || "";
+        if (av) setAvatarUrl(av);
+      })
+      .catch(() => {});
+    void backstageRequest<JsonRecord>("/backstage/my-clubs", token)
+      .then((res) => {
+        if (!active) return;
+        const clubs = responseList<JsonRecord>(res, "clubs");
+        const manageable = clubs
+          .filter((club) => {
+            const role = String(club.role || club.membershipRole || "").toUpperCase();
+            return Boolean(
+              club.isOwner ||
+                club.isOrganizer ||
+                club.isCreator ||
+                ["OWNER", "ORGANIZER", "CREATOR", "ADMIN", "CO_ORGANIZER"].includes(role),
+            );
+          })
+          .map((club) => ({
+            id: String(club.id || club._id || ""),
+            slug: typeof club.slug === "string" ? club.slug : undefined,
+            name: String(club.name || "Club"),
+          }))
+          .filter((club) => Boolean(club.id));
+        setManageableClubs(manageable);
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [token]);
 
   function showNotice(message: string, type: "success" | "error" | "info" = "success") {
     setNotice({ message, type });
@@ -456,15 +547,20 @@ export default function MarketplacePage() {
           ))}
         </nav>
         <div className="sidebar-profile">
-          <div className="sidebar-avatar profile-avatar">
-            {(user?.name || "U").slice(0, 1).toUpperCase()}
-          </div>
-          <div className="profile-copy">
+          {avatarUrl ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img alt="" className="profile-avatar profile-avatar-image" height={40} src={avatarUrl} width={40} />
+          ) : (
+            <span className="profile-avatar">
+              {(user?.name || user?.email || "B").slice(0, 1).toUpperCase()}
+            </span>
+          )}
+          <span className="profile-copy">
             <strong>{user?.name || "Backstage Member"}</strong>
-            <small>{user?.email || ""}</small>
-          </div>
-          <button aria-label="Sign out" className="profile-signout" onClick={signOut} type="button">
-            <Icon name="arrow-up-right" size={16} />
+            <small>{planLabel} member</small>
+          </span>
+          <button aria-label="Sign out" className="profile-signout" onClick={signOut} title="Sign out" type="button">
+            <Icon name="power-off" size={17} />
           </button>
         </div>
       </aside>
@@ -473,12 +569,12 @@ export default function MarketplacePage() {
         <header className="workspace-topbar">
           <div className="topbar-breadcrumb">
             <span>Backstage</span>
-            <span>/</span>
+            <span aria-hidden="true">/</span>
             <strong>Marketplace</strong>
           </div>
-          <Link className="button button-dark" href="/communities/new">
-            <Icon name="plus" size={16} /> Create a club
-          </Link>
+          <div className="workspace-top-actions">
+            <QuickCreateMenu manageableClubs={manageableClubs} />
+          </div>
         </header>
 
         <main className="workspace-content">

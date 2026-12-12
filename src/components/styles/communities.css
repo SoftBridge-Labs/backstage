@@ -133,7 +133,9 @@
 .workspace-content .club-search .filters-toggle {
   grid-column: 2;
   grid-row: 1;
+  height: 52px;
   min-height: 52px;
+  box-sizing: border-box;
   padding: 0 16px;
   border-color: #e6e9e1;
   border-radius: 12px;
@@ -381,10 +383,32 @@
   box-sizing: border-box;
 }
 
-.club-search .search-field,
-.club-search .filter-field {
+.club-search .search-field {
   height: 52px !important;
   box-sizing: border-box;
+}
+
+.club-search .filter-field {
+  min-height: 54px !important;
+  height: auto !important;
+  padding: 8px 14px !important;
+  gap: 3px !important;
+  justify-content: center;
+  align-items: flex-start;
+  box-sizing: border-box;
+}
+
+.club-search .filter-field span {
+  display: block;
+  line-height: 1.15;
+  margin: 0;
+}
+
+.club-search .filter-field input {
+  min-height: 0 !important;
+  height: auto !important;
+  padding: 0 !important;
+  line-height: 1.3;
 }
 
 .home-search {

@@ -6999,6 +6999,8 @@ a:hover {
 }
 
 .my-clubs-tab.is-active {
+  background: #1c241b;
+  color: #fff;
   box-shadow: 0 2px 6px rgba(28, 36, 27, 0.15);
 }
 
@@ -7543,4 +7545,98 @@ a:hover {
   .workspace-sidebar .profile-avatar,
   .workspace-sidebar .profile-copy,
   .workspace-sidebar .profile-signout { display: none !important; }
+}
+
+/* Club cards, usage meters, and profile promotion toggle polish */
+.club-card {
+  display: flex;
+  flex-direction: column;
+}
+
+.club-card-open {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+}
+
+.club-card-copy {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+}
+
+.club-card .club-description {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.club-card .topic-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 12px 0 0;
+}
+
+.club-card .topic-list i {
+  padding: 4px 10px;
+  font-size: 11px;
+  line-height: 1.2;
+}
+
+.club-card .club-card-footer {
+  margin-top: auto;
+  min-height: 52px;
+  padding: 12px 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.usage-meter > div:first-child {
+  align-items: baseline;
+  gap: 12px;
+}
+
+.usage-meter > div:first-child span {
+  min-width: 0;
+}
+
+.usage-meter > div:first-child strong {
+  flex-shrink: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.workspace-content > .account-promotion-preference {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 22px;
+  margin: 20px 0 0;
+  padding: 18px 20px;
+}
+
+.workspace-content > .account-promotion-preference .promotion-preference-copy {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.workspace-content > .account-promotion-preference .promotion-preference-switch {
+  flex: 0 0 auto;
+  align-self: center;
+}
+
+.home-mobile-greeting {
+  display: block;
+  margin: 0 0 8px;
+  font-family: "Newsreader", Georgia, "Times New Roman", serif;
+  font-size: clamp(32px, 4.2vw, 48px);
+  font-weight: 500;
+  line-height: 1.05;
+  letter-spacing: -0.025em;
+  color: inherit;
 }
