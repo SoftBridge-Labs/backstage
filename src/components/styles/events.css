@@ -109,7 +109,12 @@
   min-width: 140px;
 }
 
-/* Sticky RSVP bar on /event/[id] */
+@media (max-width: 768px) {
+  .event-sticky-rsvp-bar {
+    bottom: calc(74px + env(safe-area-inset-bottom));
+    z-index: 910;
+  }
+}
 .event-sticky-rsvp-bar {
   position: sticky;
   bottom: 16px;

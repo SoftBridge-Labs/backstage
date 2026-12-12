@@ -4736,6 +4736,26 @@ function EventDetailView({
       )}
       {event.status === "published" && !event.archivedAt && (
         <div className="event-detail-action-buttons">
+          {!canManage && canRegister && !alreadyRegistered && !isPendingApproval && (
+            <button
+              className="button button-dark"
+              disabled={busy}
+              onClick={() => {
+                if (publicMode) {
+                  window.location.href = `/?next=${encodeURIComponent(window.location.pathname)}`;
+                  return;
+                }
+                onRsvp(event);
+              }}
+              type="button"
+            >
+              {busy
+                ? "Reserving…"
+                : paid
+                  ? `Get ticket · ${event.pricing?.currency || "INR"} ${event.pricing?.amount ?? ""}`
+                  : "RSVP · Free"}
+            </button>
+          )}
           <button className="button button-outline event-share-button" onClick={onShare} type="button">
             <Icon name="share" size={16} /> Share event
           </button>
