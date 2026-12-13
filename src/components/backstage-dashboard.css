@@ -1337,7 +1337,6 @@
 
 .cancel-ticket {
   color: #a16a5a;
-  font-size: 9px;
 }
 
 .ticket-code {
@@ -7754,4 +7753,329 @@ a:hover {
   line-height: 1.05;
   letter-spacing: -0.025em;
   color: inherit;
+}
+
+/* ===== Redesigned UI action primitives ===== */
+.section-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.dialog-actions {
+  flex-wrap: wrap;
+}
+
+.cancel-ticket {
+  color: #b4533a;
+  border-color: #e4c4bc;
+  background: rgba(180, 83, 58, 0.06);
+}
+
+.cancel-ticket:hover {
+  border-color: #c05f4b;
+  color: #8f3a28;
+}
+
+.empty-panel-cta {
+  margin-left: 0;
+}
+
+/* Sidebar / topbar Google Play badge buttons (replaces inline styles) */
+.sidebar-promo .sidebar-promo-button {
+  display: block;
+  width: 100%;
+  margin-top: 10px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.sidebar-promo-badge {
+  display: block;
+  width: 135px;
+  height: auto;
+}
+
+.topbar-play-badge-button {
+  display: inline-flex;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.topbar-play-badge-img {
+  display: block;
+  height: 28px;
+  width: auto;
+}
+
+/* Member search + role menu */
+.member-search {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.member-search-input {
+  width: 100%;
+  max-width: 360px;
+  box-sizing: border-box;
+  border: 1px solid rgba(25, 31, 24, 0.2);
+  border-radius: 10px;
+  padding: 9px 12px;
+  background: #fff;
+}
+
+.member-role-menu {
+  min-width: 180px;
+  max-height: 200px;
+  overflow-y: auto;
+}
+
+/* Invite code card action row */
+.invite-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+/* SoftBridge Form panel */
+.softbridge-form-panel {
+  margin-top: 14px;
+}
+
+.softbridge-form-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.softbridge-form-sub {
+  font-size: 0.85rem;
+  opacity: 0.8;
+}
+
+.softbridge-form-actions {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.softbridge-form-picker {
+  margin-top: 12px;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.softbridge-form-select {
+  min-width: 220px;
+}
+
+.softbridge-form-error {
+  color: #b42318;
+  font-size: 0.85rem;
+}
+
+/* Event calendar action row (replaces inline style) */
+.event-calendar-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+/* Bottom sheet full-width buttons */
+.bottom-sheet-full-button {
+  width: 100%;
+  justify-content: center;
+}
+
+/* Root landing page SSO button */
+.form-sso-button {
+  width: 100%;
+  margin-top: 10px;
+  justify-content: center;
+}
+
+/* Android app sheet step links/actions */
+.app-sheet-step-link {
+  margin-top: 8px;
+  width: fit-content;
+  display: inline-block;
+}
+
+.app-sheet-step-action {
+  margin-top: 8px;
+  width: fit-content;
+}
+
+.app-sheet-step-badge {
+  display: block;
+  width: 155px;
+  height: auto;
+}
+
+/* Event-day operations panel */
+.ops-panel {
+  margin-top: 14px;
+  display: grid;
+  gap: 14px;
+}
+
+.ops-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.ops-note {
+  font-size: 0.84rem;
+  opacity: 0.78;
+}
+
+.ops-header-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.ops-status {
+  color: #2f503c;
+  font-size: 0.86rem;
+  font-weight: 600;
+}
+
+.ops-error {
+  color: #b42318;
+  font-size: 0.86rem;
+}
+
+.ops-section {
+  display: grid;
+  gap: 10px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(25, 31, 24, 0.08);
+}
+
+.ops-section-title {
+  font-size: 0.88rem;
+}
+
+.ops-row {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  align-items: flex-end;
+}
+
+.ops-field {
+  display: grid;
+  gap: 4px;
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+.ops-field input,
+.ops-field select {
+  border: 1px solid rgba(25, 31, 24, 0.2);
+  border-radius: 8px;
+  padding: 7px 10px;
+  background: #fff;
+}
+
+.ops-input-140 {
+  width: 140px;
+}
+
+.ops-input-100 {
+  width: 100px;
+}
+
+.ops-input-90 {
+  width: 90px;
+}
+
+.ops-input-flex {
+  min-width: 220px;
+  flex: 1;
+}
+
+/* Ticket QR box */
+.ticket-qr-box {
+  margin: 16px auto 12px;
+  padding: 14px;
+  background: #ffffff;
+  border-radius: 16px;
+  border: 1px solid rgba(25, 31, 24, 0.12);
+  width: fit-content;
+  box-shadow: 0 4px 16px rgba(20, 26, 19, 0.06);
+}
+
+.ticket-qr-img {
+  display: block;
+  border-radius: 8px;
+}
+
+/* Bottom sheet form and divider helpers */
+.bottom-sheet-form {
+  display: grid;
+  gap: 12px;
+}
+
+.bottom-sheet-field {
+  display: grid;
+  gap: 4px;
+}
+
+.bottom-sheet-label {
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.bottom-sheet-divider {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 14px 0;
+}
+
+.bottom-sheet-divider-line {
+  flex: 1;
+  height: 1px;
+  background: rgba(25, 31, 24, 0.12);
+}
+
+.bottom-sheet-divider-text {
+  font-size: 0.78rem;
+  opacity: 0.6;
+}
+
+/* Certificate preview wrapper */
+.certificate-preview-wrap {
+  position: relative;
+  cursor: crosshair;
+}
+
+.certificate-preview-wrap.is-saved {
+  cursor: default;
+}
+
+/* Member role menu anchor */
+.member-role-anchor {
+  position: relative;
 }

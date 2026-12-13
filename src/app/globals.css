@@ -1496,3 +1496,27 @@ p {
     padding: 20px 12px;
   }
 }
+
+/* Auth callback full-screen layout */
+.auth-callback-screen {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+}
+
+.auth-callback-copy {
+  text-align: center;
+}
+
+.auth-callback-status {
+  margin-top: 12px;
+  color: #5b6359;
+}
+
+/* Root landing page SSO button */
+.form-sso-button {
+  width: 100%;
+  margin-top: 10px;
+  justify-content: center;
+}

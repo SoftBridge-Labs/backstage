@@ -179,9 +179,9 @@ export default function GuestRsvpAuthSheet({
           </div>
         )}
 
-        <form onSubmit={(e) => void handleSubmit(e)} style={{ display: "grid", gap: 12 }}>
-          <label style={{ display: "grid", gap: 4 }}>
-            <span style={{ fontSize: "0.82rem", fontWeight: 600 }}>Email</span>
+        <form onSubmit={(e) => void handleSubmit(e)} className="bottom-sheet-form">
+          <label className="bottom-sheet-field">
+            <span className="bottom-sheet-label">Email</span>
             <input
               autoComplete="email"
               onChange={(e) => setEmail(e.target.value)}
@@ -191,8 +191,8 @@ export default function GuestRsvpAuthSheet({
               value={email}
             />
           </label>
-          <label style={{ display: "grid", gap: 4 }}>
-            <span style={{ fontSize: "0.82rem", fontWeight: 600 }}>Password</span>
+          <label className="bottom-sheet-field">
+            <span className="bottom-sheet-label">Password</span>
             <input
               autoComplete="current-password"
               onChange={(e) => setPassword(e.target.value)}
@@ -203,26 +203,24 @@ export default function GuestRsvpAuthSheet({
             />
           </label>
           <button
-            className="button button-dark"
+            className="button button-dark bottom-sheet-full-button"
             disabled={busy || ssoBusy}
-            style={{ width: "100%", justifyContent: "center" }}
             type="submit"
           >
             {busy ? "Signing in…" : "Sign in & RSVP"}
           </button>
         </form>
 
-        <div style={{ display: "flex", alignItems: "center", gap: 10, margin: "14px 0" }}>
-          <span style={{ flex: 1, height: 1, background: "rgba(25,31,24,0.12)" }} />
-          <span style={{ fontSize: "0.78rem", opacity: 0.6 }}>or</span>
-          <span style={{ flex: 1, height: 1, background: "rgba(25,31,24,0.12)" }} />
+        <div className="bottom-sheet-divider">
+          <span className="bottom-sheet-divider-line" />
+          <span className="bottom-sheet-divider-text">or</span>
+          <span className="bottom-sheet-divider-line" />
         </div>
 
         <button
-          className="button button-outline"
+          className="button button-outline bottom-sheet-full-button"
           disabled={busy || ssoBusy}
           onClick={() => void handleSso()}
-          style={{ width: "100%", justifyContent: "center" }}
           type="button"
         >
           {ssoBusy ? "Opening SoftBridge SSO…" : "Continue with SoftBridge SSO"}

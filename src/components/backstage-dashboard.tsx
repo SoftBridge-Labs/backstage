@@ -2289,16 +2289,16 @@ export default function BackstageDashboard({
             <p>{plan?.isPaid ? "Available on Google Play & as an installable Web App." : "Join our Google Group & get the Android app to unlock 1 month Pro free."}</p>
             <button
               aria-label="Get it on Google Play"
+              className="sidebar-promo-button"
               onClick={() => setShowAndroidAppSheet(true)}
-              style={{ marginTop: 10, background: "transparent", border: "none", padding: 0, cursor: "pointer", display: "block", width: "100%" }}
               type="button"
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 alt="Get it on Google Play"
+                className="sidebar-promo-badge"
                 height={38}
                 src="/Badge_GetItOnGP_enus_Digital_Fullcolor_GooglePlay.svg"
-                style={{ display: "block", width: 135, height: "auto" }}
               />
             </button>
           </div>
@@ -2367,17 +2367,16 @@ export default function BackstageDashboard({
           <div className="workspace-top-actions">
             <button
               aria-label="Get it on Google Play"
-              className="topbar-play-badge"
+              className="topbar-play-badge-button"
               onClick={() => setShowAndroidAppSheet(true)}
-              style={{ background: "transparent", border: "none", padding: 0, cursor: "pointer", display: "inline-flex", alignItems: "center" }}
               type="button"
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 alt="Get it on Google Play"
+                className="topbar-play-badge-img"
                 height={28}
                 src="/Badge_GetItOnGP_enus_Digital_Fullcolor_GooglePlay.svg"
-                style={{ display: "block", width: "auto" }}
               />
             </button>
             {publicMode && (
@@ -2880,11 +2879,10 @@ export default function BackstageDashboard({
                 <strong>Step 1 · Join SoftBridge Labs Google Group</strong>
                 <span>Required for Play Store access. Join first using your Google account.</span>
                 <a
-                  className="button button-mini button-outline"
+                  className="button button-mini button-outline app-sheet-step-link"
                   href="https://groups.google.com/g/softbridge-labs"
                   onClick={() => setJoinedGroupStep(true)}
                   rel="noreferrer"
-                  style={{ marginTop: 8, width: "fit-content" }}
                   target="_blank"
                 >
                   {joinedGroupStep ? "Joined Google Group ✓" : "Join Google Group"} <Icon name="arrow-up-right" size={14} />
@@ -2897,15 +2895,15 @@ export default function BackstageDashboard({
                   href="https://play.google.com/store/apps/details?id=in.softbridgelabs.backstage"
                   onClick={() => setDownloadedAppStep(true)}
                   rel="noreferrer"
-                  style={{ marginTop: 8, display: "inline-block" }}
+                  className="app-sheet-step-link"
                   target="_blank"
                 >
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
                     alt="Get it on Google Play"
+                    className="app-sheet-step-badge"
                     height={44}
                     src="/Badge_GetItOnGP_enus_Digital_Fullcolor_GooglePlay.svg"
-                    style={{ display: "block", width: 155, height: "auto" }}
                   />
                 </a>
               </li>
@@ -2913,7 +2911,7 @@ export default function BackstageDashboard({
                 <strong>Step 3 · Unlock 1-Month Backstage Pro Trial</strong>
                 <span>Complete Steps 1 &amp; 2, then claim your free 30-day Pro upgrade.</span>
                 <button
-                  className="button button-mini button-dark"
+                  className="button button-mini button-dark app-sheet-step-action"
                   disabled={claimingTrial || !joinedGroupStep || !downloadedAppStep || Boolean(plan?.isPaid)}
                   onClick={async () => {
                     setClaimingTrial(true);
@@ -2934,11 +2932,10 @@ export default function BackstageDashboard({
                       setClaimingTrial(false);
                     }
                   }}
-                  style={{ marginTop: 8, width: "fit-content" }}
                   type="button"
                 >
                   {plan?.isPaid
-                    ? "Backstage Pro Active ✓"
+                    ? "Backstage Pro Active"
                     : claimingTrial
                       ? "Unlocking Pro…"
                       : "Claim 1-Month Free Pro Trial"}
@@ -2948,7 +2945,7 @@ export default function BackstageDashboard({
                 <strong>Install Web App (PWA)</strong>
                 <span>Add Backstage to your home screen for fast app-like access on any device.</span>
                 <button
-                  className="button button-mini button-outline"
+                  className="button button-mini button-outline app-sheet-step-action"
                   onClick={async () => {
                     if (deferredPwaPrompt) {
                       await deferredPwaPrompt.prompt();
@@ -2960,7 +2957,6 @@ export default function BackstageDashboard({
                       });
                     }
                   }}
-                  style={{ marginTop: 8, width: "fit-content" }}
                   type="button"
                 >
                   {deferredPwaPrompt ? "Install PWA now" : "How to install PWA"}
@@ -3509,6 +3505,11 @@ function MyClubsView({
           <h1>Your clubs</h1>
           <p>Communities you’ve joined or started with your Backstage account.</p>
         </div>
+        <div className="section-actions">
+          <button className="button button-dark" onClick={onCreateClub} type="button">
+            Create club
+          </button>
+        </div>
       </div>
       <div className="my-clubs-tabs" role="tablist" aria-label="Club dashboard">
         <button
@@ -3554,7 +3555,7 @@ function MyClubsView({
               <strong>No clubs linked to your account yet.</strong>
               <p>Join a community or start one and it will appear here.</p>
             </div>
-            <button className="button button-outline" onClick={onExplore} type="button">
+            <button className="button button-dark" onClick={onExplore} type="button">
               Explore clubs
             </button>
           </div>
@@ -4124,7 +4125,7 @@ function ClubView({
             )}
             {!publicMode && canOrganize && club.status !== "archived" && (
               <>
-                <button className="button button-outline" onClick={onCreateEvent} type="button">
+                <button className="button button-dark" onClick={onCreateEvent} type="button">
                   <Icon name="plus" size={15} /> Create an event
                 </button>
                 <button className="button button-outline" onClick={onCheckInPage} type="button">
@@ -4167,11 +4168,6 @@ function ClubView({
             <div className="section-eyebrow">MAKE A PLAN</div>
             <h2>Upcoming events</h2>
           </div>
-          {!publicMode && canOrganize && club.status !== "archived" && (
-            <button className="inline-link" onClick={onCreateEvent} type="button">
-              Create event <Icon name="plus" size={15} />
-            </button>
-          )}
         </div>
         {isLoading ? (
           <div className="loading-panel"><span className="button-spinner" /> Loading club…</div>
@@ -4318,19 +4314,12 @@ function ClubMembersView({
           </button>
         )}
       </div>
-      <div style={{ marginBottom: 14 }}>
+      <div className="member-search">
         <input
           aria-label="Search members"
+          className="member-search-input"
           onChange={(e) => setMemberQuery(e.target.value)}
           placeholder="Search members by name or role…"
-          style={{
-            width: "100%",
-            maxWidth: 360,
-            border: "1px solid rgba(25, 31, 24, 0.2)",
-            borderRadius: 10,
-            padding: "9px 12px",
-            background: "#fff",
-          }}
           type="search"
           value={memberQuery}
         />
@@ -4368,7 +4357,7 @@ function ClubMembersView({
                   <span>{effectiveRole.replace(/_/g, " ")}</span>
                 </div>
                 {canManageRoles && member.uid && member.role !== "owner" && (
-                  <div style={{ position: "relative" }} onClick={(e) => e.stopPropagation()}>
+                  <div className="member-role-anchor" onClick={(e) => e.stopPropagation()}>
                     <button
                       aria-expanded={isMenuOpen}
                       aria-haspopup="menu"
@@ -4381,18 +4370,9 @@ function ClubMembersView({
                     </button>
                     {isMenuOpen && (
                       <div
-                        className="quick-create-popover"
+                        className="member-role-menu quick-create-popover"
                         role="menu"
-                        style={{
-                          right: 0,
-                          minWidth: 180,
-                          maxHeight: 200,
-                          overflowY: "auto",
-                          zIndex: 50,
-                          ...(index >= filteredMembers.length - 2
-                            ? { top: "auto", bottom: "calc(100% + 6px)" }
-                            : {}),
-                        }}
+                        style={index >= filteredMembers.length - 2 ? { top: "auto", bottom: "calc(100% + 6px)" } : undefined}
                       >
                         {(
                           [
@@ -4418,7 +4398,7 @@ function ClubMembersView({
                 )}
                 {canManageMembers && member.uid && member.role !== "owner" && (
                   <button
-                    className="text-button cancel-ticket"
+                    className="button button-outline cancel-ticket"
                     disabled={busy || (member.role === "co_organizer" && !canManageRoles)}
                     onClick={() => onRemoveMember(member.uid || "")}
                     type="button"
@@ -4617,9 +4597,11 @@ function InviteView({
         <section className="invite-code-card">
           <label htmlFor="community-embed-html">HTML embed code</label>
           <textarea id="community-embed-html" readOnly rows={5} value={htmlSnippet} />
-          <button className="button button-dark" disabled={!htmlSnippet} onClick={copyEmbedCode} type="button">
-            Copy HTML
-          </button>
+          <div className="invite-actions">
+            <button className="button button-dark" disabled={!htmlSnippet} onClick={copyEmbedCode} type="button">
+              Copy HTML
+            </button>
+          </div>
           <p aria-live="polite">{copyMessage}</p>
         </section>
         <section className="invite-preview-card">
@@ -4858,7 +4840,7 @@ function EventDetailView({
       {!publicMode && alreadyRegistered && event.myRsvp?.ticketCode && (
         <div className="rsvp-state-panel" role="status">
           Your place is confirmed.{" "}
-          <Link href={`/tickets/${encodeURIComponent(event.myRsvp.ticketCode)}`}>View your ticket</Link>
+          <Link className="inline-link" href={`/tickets/${encodeURIComponent(event.myRsvp.ticketCode)}`}>View your ticket</Link>
         </div>
       )}
       {!publicMode && rsvpStatus === "REJECTED" && (
@@ -4954,17 +4936,17 @@ function EventDetailView({
         </div>
       )}
       {!publicMode && canManage && !event.archivedAt && (
-        <div className="rsvp-state-panel" style={{ marginTop: 14 }}>
-          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, flexWrap: "wrap" }}>
+        <div className="rsvp-state-panel softbridge-form-panel">
+          <div className="softbridge-form-header">
             <div>
               <strong>SoftBridge Form</strong>
-              <div style={{ fontSize: "0.85rem", opacity: 0.8 }}>
+              <div className="softbridge-form-sub">
                 {event.linkedForm
                   ? `Linked: ${event.linkedForm.title}`
                   : "Cross-link a SoftBridge Form for custom registrations, speaker applications, or feedback."}
               </div>
             </div>
-            <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
+            <div className="softbridge-form-actions">
               {event.linkedForm ? (
                 <button
                   className="button button-outline button-small"
@@ -4986,7 +4968,7 @@ function EventDetailView({
             </div>
           </div>
           {formsOpen && !event.linkedForm && (
-            <div style={{ marginTop: 12, display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
+            <div className="softbridge-form-picker">
               {formsLoading ? (
                 <span>Loading your SoftBridge Forms…</span>
               ) : myForms.length > 0 ? (
@@ -5001,7 +4983,7 @@ function EventDetailView({
                       setSelectedFormId(e.target.value);
                     }}
                     value={selectedFormId}
-                    style={{ minWidth: 220 }}
+                    className="softbridge-form-select"
                   >
                     {myForms.map((form) => (
                       <option key={form.formId} value={form.formId}>
@@ -5022,7 +5004,7 @@ function EventDetailView({
               ) : (
                 <span>No SoftBridge Forms found on your account.</span>
               )}
-              {formsError && <span style={{ color: "#b42318", fontSize: "0.85rem" }}>{formsError}</span>}
+              {formsError && <span className="softbridge-form-error">{formsError}</span>}
             </div>
           )}
         </div>
@@ -5299,23 +5281,13 @@ function TicketDetailView({
         </div>
       </dl>
       {ticket.ticketCode && (
-        <div
-          style={{
-            margin: "16px auto 12px",
-            padding: 14,
-            background: "#ffffff",
-            borderRadius: 16,
-            border: "1px solid rgba(25, 31, 24, 0.12)",
-            width: "fit-content",
-            boxShadow: "0 4px 16px rgba(20, 26, 19, 0.06)",
-          }}
-        >
+        <div className="ticket-qr-box">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
+            className="ticket-qr-img"
             alt={`Ticket QR code for ${ticket.ticketCode}`}
             height={180}
             src={`https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(ticket.ticketCode)}`}
-            style={{ display: "block", borderRadius: 8 }}
             width={180}
           />
         </div>
@@ -5342,7 +5314,7 @@ function TicketDetailView({
       )}
       {["PENDING_APPROVAL", "PENDING_PAYMENT", "CONFIRMED"].includes(ticket.status || "") && (
         <button
-          className="button button-outline"
+          className="button button-outline cancel-ticket"
           disabled={busyAction === `cancel:${ticket.ticketCode}`}
           onClick={() => onCancel(ticket)}
           type="button"
@@ -5486,7 +5458,7 @@ function EventCard({
               <>
                 <button className="text-button" onClick={onEdit} type="button">Edit</button>
                 <button
-                  className="text-button cancel-ticket"
+                  className="button button-outline cancel-ticket"
                   disabled={busyAction === `cancel-event:${eventIdentifier(event)}`}
                   onClick={onCancel}
                   type="button"
@@ -5553,7 +5525,7 @@ function TicketsView({
                 </Link>
                 {["PENDING_APPROVAL", "PENDING_PAYMENT", "CONFIRMED"].includes(ticket.status || "") && (
                   <button
-                    className="text-button cancel-ticket"
+                    className="button button-outline cancel-ticket"
                     disabled={busyAction === `cancel:${ticket.ticketCode}`}
                     onClick={(e) => {
                       e.stopPropagation();
@@ -5666,7 +5638,7 @@ function AccountView({
               <strong>Make more room for your community.</strong>
               <p>Backstage Pro · ₹399 for 30 days</p>
             </div>
-            <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
+            <div className="section-actions">
               <button
                 className="button button-dark"
                 disabled={isUpgrading}
@@ -6844,7 +6816,6 @@ function CertificateDialog({
         await submit(e);
       }}>
         <div
-          className="certificate-preview-wrap"
           onClick={(e) => {
             if (savedCertificateId) return;
             const rect = e.currentTarget.getBoundingClientRect();
@@ -6855,7 +6826,7 @@ function CertificateDialog({
             const idx = positions.findIndex(([px, py]) => px === snapX && py === snapY);
             if (idx >= 0) setPositionIndex(idx);
           }}
-          style={{ position: "relative", cursor: savedCertificateId ? "default" : "crosshair" }}
+          className={`certificate-preview-wrap ${savedCertificateId ? "is-saved" : ""}`}
         >
           <canvas
             aria-label={`Certificate preview for ${recipientName || "recipient name"}`}

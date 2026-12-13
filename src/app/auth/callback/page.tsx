@@ -28,10 +28,10 @@ export default function AuthCallbackPage() {
   }, [router]);
 
   return (
-    <main style={{ minHeight: "100vh", display: "grid", placeItems: "center", padding: 24 }}>
-      <div style={{ textAlign: "center" }}>
+    <main className="auth-callback-screen">
+      <div className="auth-callback-copy">
         <span className="button-spinner" />
-        <p style={{ marginTop: 12, color: "#5b6359" }}>{status}</p>
+        <p className="auth-callback-status">{status}</p>
       </div>
     </main>
   );

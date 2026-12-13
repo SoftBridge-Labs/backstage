@@ -337,7 +337,7 @@ export default function Home() {
                     )}
                   </button>
                   <button
-                    className="button button-outline"
+                    className="button button-outline form-sso-button"
                     onClick={async () => {
                       const origin = window.location.origin;
                       const res = await fetch(`/api/sso/url?origin=${encodeURIComponent(origin)}`);
@@ -375,7 +375,6 @@ export default function Home() {
                       };
                       window.addEventListener("message", onMessage);
                     }}
-                    style={{ width: "100%", marginTop: 10, justifyContent: "center" }}
                     type="button"
                   >
                     Continue with SoftBridge SSO

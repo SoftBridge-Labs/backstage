@@ -18,7 +18,7 @@ export default function EventCalendarActions({
   holderName?: string;
 }) {
   return (
-    <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginTop: 10 }}>
+    <div className="event-calendar-actions">
       <a
         className="button button-outline button-small"
         href={buildGoogleCalendarUrl(event)}

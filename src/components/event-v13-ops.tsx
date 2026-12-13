@@ -24,13 +24,6 @@ const ROLE_DESCRIPTIONS: Record<ClubStaffRole, string> = {
   CO_ORGANIZER: "Full event & member management (excluding club deletion).",
 };
 
-const inputStyle = {
-  border: "1px solid rgba(25, 31, 24, 0.2)",
-  borderRadius: 8,
-  padding: "7px 10px",
-  background: "#fff",
-} as const;
-
 export default function EventV13Ops({
   eventId,
   clubIdOrSlug,
@@ -104,15 +97,15 @@ export default function EventV13Ops({
   }
 
   return (
-    <div className="rsvp-state-panel" style={{ marginTop: 14, display: "grid", gap: 14 }}>
-      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: 10 }}>
+    <div className="rsvp-state-panel ops-panel">
+      <div className="ops-header">
         <div>
           <strong>Event-Day Operations</strong>
-          <div style={{ fontSize: "0.84rem", opacity: 0.78 }}>
+          <div className="ops-note">
             Export attendees, send reminders, manage promo codes, staff roles, and offline check-in sync.
           </div>
         </div>
-        <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+        <div className="ops-header-actions">
           <button
             className="button button-outline button-small"
             disabled={busy === "csv"}
@@ -142,52 +135,52 @@ export default function EventV13Ops({
         </div>
       </div>
 
-      {statusMsg && <div style={{ color: "#2f503c", fontSize: "0.86rem", fontWeight: 600 }}>{statusMsg}</div>}
-      {errorMsg && <div style={{ color: "#b42318", fontSize: "0.86rem" }}>{errorMsg}</div>}
+      {statusMsg && <div className="ops-status">{statusMsg}</div>}
+      {errorMsg && <div className="ops-error">{errorMsg}</div>}
 
-      <div style={{ display: "grid", gap: 10, paddingTop: 10, borderTop: "1px solid rgba(25,31,24,0.08)" }}>
-        <strong style={{ fontSize: "0.88rem" }}>Create Promo Code</strong>
-        <div style={{ display: "flex", gap: 10, flexWrap: "wrap", alignItems: "flex-end" }}>
-          <label style={{ display: "grid", gap: 4, fontSize: "0.78rem", fontWeight: 600 }}>
+      <div className="ops-section">
+        <strong className="ops-section-title">Create Promo Code</strong>
+        <div className="ops-row">
+          <label className="ops-field">
             <span>Promo code</span>
             <input
               aria-label="Promo code"
               onChange={(e) => setPromoCode(e.target.value.toUpperCase())}
               placeholder="EARLYBIRD20"
-              style={{ ...inputStyle, width: 140 }}
+              className="ops-input ops-input-140"
               value={promoCode}
             />
           </label>
-          <label style={{ display: "grid", gap: 4, fontSize: "0.78rem", fontWeight: 600 }}>
+          <label className="ops-field">
             <span>Discount type</span>
             <select
               aria-label="Discount type"
               onChange={(e) => setDiscountType(e.target.value as "PERCENT" | "FIXED")}
-              style={inputStyle}
+              className="ops-input"
               value={discountType}
             >
               <option value="PERCENT">% Off</option>
               <option value="FIXED">Flat Off</option>
             </select>
           </label>
-          <label style={{ display: "grid", gap: 4, fontSize: "0.78rem", fontWeight: 600 }}>
+          <label className="ops-field">
             <span>{discountType === "PERCENT" ? "Discount (%)" : "Discount amount"}</span>
             <input
               aria-label="Discount value"
               onChange={(e) => setPromoValue(e.target.value)}
               placeholder="20"
-              style={{ ...inputStyle, width: 100 }}
+              className="ops-input ops-input-100"
               type="number"
               value={promoValue}
             />
           </label>
-          <label style={{ display: "grid", gap: 4, fontSize: "0.78rem", fontWeight: 600 }}>
+          <label className="ops-field">
             <span>Max uses</span>
             <input
               aria-label="Max uses"
               onChange={(e) => setMaxUses(e.target.value)}
               placeholder="50"
-              style={{ ...inputStyle, width: 90 }}
+              className="ops-input ops-input-90"
               type="number"
               value={maxUses}
             />
@@ -219,14 +212,14 @@ export default function EventV13Ops({
       </div>
 
       {clubIdOrSlug && (
-        <div style={{ display: "grid", gap: 8, paddingTop: 10, borderTop: "1px solid rgba(25,31,24,0.08)" }}>
-          <strong style={{ fontSize: "0.88rem" }}>Assign Team / Check-In Staff</strong>
-          <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
+        <div className="ops-section">
+          <strong className="ops-section-title">Assign Team / Check-In Staff</strong>
+          <div className="ops-header-actions">
             <select
               aria-label="Select community member"
               disabled={membersLoading || members.length === 0}
               onChange={(e) => setStaffUid(e.target.value)}
-              style={{ ...inputStyle, minWidth: 220, flex: 1 }}
+              className="ops-input ops-input-flex"
               value={staffUid}
             >
               {membersLoading ? (
@@ -244,7 +237,7 @@ export default function EventV13Ops({
             <select
               aria-label="Staff role"
               onChange={(e) => setStaffRole(e.target.value as ClubStaffRole)}
-              style={inputStyle}
+              className="ops-input"
               value={staffRole}
             >
               <option value="CHECKIN_STAFF">CHECKIN_STAFF</option>
@@ -269,20 +262,20 @@ export default function EventV13Ops({
               {busy === "staff" ? "Assigning…" : "Assign Role"}
             </button>
           </div>
-          <div style={{ fontSize: "0.8rem", opacity: 0.78 }}>
+          <div className="ops-note">
             {ROLE_DESCRIPTIONS[staffRole]}
           </div>
         </div>
       )}
 
-      <div style={{ display: "grid", gap: 10, paddingTop: 10, borderTop: "1px solid rgba(25,31,24,0.08)" }}>
-        <strong style={{ fontSize: "0.88rem" }}>Offline Check-In Sync</strong>
-        <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
+      <div className="ops-section">
+        <strong className="ops-section-title">Offline Check-In Sync</strong>
+        <div className="ops-header-actions">
           <input
             aria-label="Offline ticket codes"
             onChange={(e) => setOfflineCodes(e.target.value)}
             placeholder="Comma-separated ticket codes (e.g. BST-A1B2C3D4)"
-            style={{ ...inputStyle, minWidth: 240, flex: 1 }}
+            className="ops-input ops-input-flex"
             value={offlineCodes}
           />
           <button

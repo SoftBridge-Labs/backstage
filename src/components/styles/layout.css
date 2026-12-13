@@ -659,12 +659,14 @@
     flex-shrink: 0;
   }
 
-  .topbar-play-badge {
+  .topbar-play-badge,
+  .topbar-play-badge-button {
     display: inline-flex !important;
     flex-shrink: 0 !important;
   }
 
-  .topbar-play-badge img {
+  .topbar-play-badge img,
+  .topbar-play-badge-img {
     height: 28px !important;
     width: auto !important;
   }
