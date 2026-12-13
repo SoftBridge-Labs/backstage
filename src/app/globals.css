@@ -1632,3 +1632,110 @@ p {
     font-size: clamp(32px, 9vw, 38px);
   }
 }
+
+/* Shared usability polish for public, sign-in, verification, and embedded pages. */
+.page-shell .login-card {
+  width: min(100%, 430px);
+  padding: 36px clamp(24px, 3vw, 38px) 26px;
+  border-radius: 18px;
+}
+
+.page-shell .login-card h2 {
+  font-size: clamp(34px, 3vw, 40px);
+  line-height: 1.12;
+}
+
+.page-shell .login-description {
+  color: #70736c;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.page-shell .login-form label {
+  margin-bottom: 7px;
+  font-size: 13px;
+}
+
+.page-shell .login-form > input,
+.page-shell .password-field input {
+  min-height: 50px;
+  font-size: 14px;
+}
+
+.page-shell .submit-button,
+.page-shell .button-outline {
+  min-height: 50px;
+  font-size: 14px;
+}
+
+.page-shell .signup-prompt,
+.page-shell .card-footnote,
+.page-shell .page-footer {
+  font-size: 12px;
+}
+
+.page-shell .signup-prompt a,
+.page-shell .page-footer a {
+  min-height: 40px;
+  font-size: 12px;
+}
+
+.page-shell .upcoming-events {
+  padding: clamp(20px, 3vw, 32px);
+  border-radius: 18px;
+}
+
+.page-shell .upcoming-event-card {
+  min-height: 88px;
+  padding: 16px;
+  border-radius: 14px;
+}
+
+.page-shell .upcoming-event-copy p {
+  font-size: 13px;
+}
+
+.certificate-verify-card {
+  border-radius: 18px;
+}
+
+.certificate-verify-details div {
+  min-height: 76px;
+  padding: 15px;
+  border: 1px solid #e6e9e1;
+  border-radius: 12px;
+}
+
+.community-embed {
+  border-radius: 16px;
+  box-shadow: 0 6px 22px rgba(32, 35, 31, 0.06);
+}
+
+.community-embed-copy {
+  padding: 22px;
+}
+
+.community-embed-footer a {
+  min-height: 42px;
+  border-radius: 9px;
+}
+
+@media (max-width: 760px) {
+  .page-shell .login-card {
+    padding: 30px 22px 22px;
+  }
+
+  .page-shell .upcoming-events {
+    padding: 20px 16px;
+  }
+
+  .community-embed-footer {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .community-embed-footer a {
+    width: 100%;
+    justify-content: center;
+  }
+}

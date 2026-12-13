@@ -7844,3 +7844,172 @@ a:hover {
     transition-duration: 0.01ms;
   }
 }
+
+/* Consistent, readable page surfaces and controls across every signed-in view. */
+.workspace {
+  background: #f6f7f3;
+  color: #20231f;
+}
+
+.workspace-sidebar {
+  background: #fff;
+  border-right-color: #e6e9e1;
+}
+
+.workspace-topbar {
+  min-height: 70px;
+  border-bottom-color: #e6e9e1;
+  background: rgba(255, 255, 255, 0.94);
+}
+
+.workspace-content {
+  line-height: 1.55;
+}
+
+.workspace-content h1,
+.workspace-content h2,
+.workspace-content h3 {
+  text-wrap: balance;
+}
+
+.workspace-content :is(.page-heading-row, .home-feed-heading) {
+  gap: 18px;
+  margin-bottom: 28px;
+}
+
+.workspace-content :is(.page-heading-row, .home-feed-heading) h1 {
+  margin-top: 7px;
+  font-size: clamp(32px, 4vw, 44px);
+  line-height: 1.12;
+}
+
+.workspace-content :is(.page-heading-row, .home-feed-heading) p {
+  max-width: 62ch;
+  color: #696d63;
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+.workspace-content :is(
+  .stat-card,
+  .club-card,
+  .event-card,
+  .ticket-card,
+  .account-card,
+  .members-panel,
+  .invite-panel,
+  .marketplace-panel,
+  .managed-event-card,
+  .usage-card,
+  .usage-community,
+  .plan-info-note,
+  .empty-panel,
+  .home-profile-card,
+  .home-rail-section
+) {
+  border-color: #e3e7de;
+  border-radius: 16px;
+  background-color: #fff;
+  box-shadow: 0 3px 14px rgba(32, 35, 31, 0.045);
+}
+
+.workspace-content :is(.club-card, .event-card, .ticket-card, .managed-event-card) {
+  transition: border-color 160ms ease, box-shadow 160ms ease, transform 160ms ease;
+}
+
+.workspace-content :is(.club-card, .event-card, .ticket-card, .managed-event-card):hover {
+  border-color: #cfd8ca;
+  box-shadow: 0 9px 24px rgba(32, 35, 31, 0.075);
+}
+
+.workspace-content :is(input, select, textarea) {
+  min-height: 46px;
+  border-color: #dfe3da;
+  border-radius: 10px;
+  color: #30352d;
+  font-size: 14px;
+}
+
+.workspace-content textarea {
+  min-height: 112px;
+  padding: 12px 14px;
+  line-height: 1.55;
+}
+
+.workspace-content label {
+  color: #464b42;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.workspace-content :is(input, select, textarea):focus {
+  border-color: #91a58a;
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(121, 146, 115, 0.14);
+}
+
+.workspace-content .button {
+  min-height: 44px;
+  padding-inline: 16px;
+  border-radius: 10px;
+  font-size: 13px;
+  letter-spacing: 0;
+}
+
+.workspace-content :is(.back-link, .inline-link, .text-button) {
+  min-height: 40px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+}
+
+.workspace-content :is(.my-clubs-tabs, .home-feed-tabs) {
+  gap: 8px;
+  margin-bottom: 22px;
+}
+
+.workspace-content .section-block {
+  margin-top: 34px;
+}
+
+.workspace-content :is(.club-search, .home-search-controls) {
+  border-color: #e3e7de;
+  border-radius: 16px;
+  box-shadow: 0 5px 20px rgba(32, 35, 31, 0.035);
+}
+
+.workspace-content .workspace-notice {
+  min-height: 48px;
+  align-items: center;
+  border-radius: 12px;
+  font-size: 14px;
+}
+
+.workspace-content :is(.club-description, .event-detail-description, .marketplace-description) {
+  color: #656b61;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.workspace-content :is(.club-location, .stat-card > small, .profile-copy small) {
+  font-size: 12px;
+}
+
+@media (max-width: 760px) {
+  .workspace-content :is(.page-heading-row, .home-feed-heading) {
+    margin-bottom: 22px;
+  }
+
+  .workspace-content :is(.page-heading-row, .home-feed-heading) h1 {
+    font-size: clamp(30px, 8vw, 38px);
+  }
+
+  .workspace-content .section-block {
+    margin-top: 28px;
+  }
+
+  .workspace-content .button {
+    min-height: 46px;
+  }
+}
