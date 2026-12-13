@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Icon, { type IconName } from "@/components/backstage-icon";
+import GuestRsvpAuthSheet from "@/components/guest-rsvp-auth-sheet";
 import QuickCreateMenu from "@/components/quick-create-menu";
 import {
   ApiError,
@@ -4292,7 +4293,7 @@ function ClubMembersView({
                   </button>
                 )}
                 {currentUid && currentUid === member.uid && <span className="member-you-label">You</span>}
-              </article>
+    </article>
             );
           })}
         </div>
@@ -4375,7 +4376,7 @@ function ClubAnalyticsView({
               </strong>
             ))
           ) : <strong>—</strong>}
-        </article>
+    </article>
       </div>
       <div className="section-heading">
         <div><div className="section-eyebrow">ACTIVITY</div><h2>Recent events</h2></div>
@@ -4391,7 +4392,7 @@ function ClubAnalyticsView({
               <span className={`event-status-label ${event.status || "published"}`}>{event.status || "published"}</span>
               <span>{event.rsvpCount || 0} RSVPs</span>
               <span>{event.capacity || 0} capacity</span>
-            </article>
+    </article>
           ))}
         </div>
       ) : (
@@ -4559,6 +4560,7 @@ function EventDetailView({
   const [formsError, setFormsError] = useState("");
   const [selectedFormId, setSelectedFormId] = useState("");
   const [formBusy, setFormBusy] = useState(false);
+  const [showGuestAuthSheet, setShowGuestAuthSheet] = useState(false);
 
   async function handleOpenFormPicker() {
     setFormsOpen(true);
@@ -4742,7 +4744,7 @@ function EventDetailView({
               disabled={busy}
               onClick={() => {
                 if (publicMode) {
-                  window.location.href = `/?next=${encodeURIComponent(window.location.pathname)}`;
+                  setShowGuestAuthSheet(true);
                   return;
                 }
                 onRsvp(event);
@@ -4968,7 +4970,7 @@ function EventDetailView({
                         </>
                       )}
                   </div>
-                </article>
+    </article>
               ))}
             </div>
           ) : (
@@ -5045,7 +5047,7 @@ function EventDetailView({
               disabled={busy}
               onClick={() => {
                 if (publicMode) {
-                  window.location.href = `/?next=${encodeURIComponent(window.location.pathname)}`;
+                  setShowGuestAuthSheet(true);
                   return;
                 }
                 onRsvp(event);
@@ -5063,6 +5065,14 @@ function EventDetailView({
           )}
         </div>
       )}
+      <GuestRsvpAuthSheet
+        eventTitle={event.title}
+        onAuthenticated={() => {
+          window.location.reload();
+        }}
+        onClose={() => setShowGuestAuthSheet(false)}
+        open={showGuestAuthSheet}
+      />
     </article>
   );
 }
@@ -5408,7 +5418,7 @@ function TicketsView({
                     {busyAction === `cancel:${ticket.ticketCode}` ? "Cancelling…" : "Cancel"}
                   </button>
                 )}
-              </article>
+    </article>
             );
           })}
         </div>
@@ -5579,7 +5589,7 @@ function AccountView({
                       <UsageMeter label="BCC emails this month" value={community.monthlyBroadcasts} />
                       <UsageMeter label="BCC recipients this month" value={community.monthlyRecipients} />
                     </div>
-                  </article>
+    </article>
                 ))}
               </div>
             ) : (

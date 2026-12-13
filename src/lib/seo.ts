@@ -1,4 +1,4 @@
-import { cdnFileUrl, type JsonRecord } from "@/lib/backstage-api";
+import type { JsonRecord } from "@/lib/backstage-api";
 
 export const SITE_URL = "https://backstage.softbridgelabs.in";
 export const SITE_NAME = "Backstage";
@@ -33,22 +33,37 @@ export async function fetchPublicEvent(id: string): Promise<JsonRecord | null> {
   return (data.event as JsonRecord) ?? data;
 }
 
+function toAbsoluteOgImage(fileNameOrUrl: unknown): string {
+  if (typeof fileNameOrUrl !== "string" || !fileNameOrUrl.trim()) return "";
+  const val = fileNameOrUrl.trim();
+  if (val.startsWith("http://") || val.startsWith("https://")) return val;
+  if (!apiBaseUrl) return "";
+  const encodedPath = val.split("/").map(encodeURIComponent).join("/");
+  return `${apiBaseUrl}/cdn/view/${encodedPath}`;
+}
+
 export function resolveCommunityOgImage(community: JsonRecord | null): string {
   const custom = community?.pageCustomization as JsonRecord | undefined;
-  const cover = typeof custom?.coverFileName === "string" ? custom.coverFileName : "";
-  return cover ? cdnFileUrl(cover) : DEFAULT_OG_IMAGE;
+  const resolved =
+    toAbsoluteOgImage(custom?.coverFileName) ||
+    toAbsoluteOgImage(community?.coverImage) ||
+    toAbsoluteOgImage(community?.bannerFileName) ||
+    toAbsoluteOgImage(community?.logoUrl);
+  return resolved || DEFAULT_OG_IMAGE;
 }
 
 export function resolveEventOgImage(event: JsonRecord | null): string {
   const custom = event?.pageCustomization as JsonRecord | undefined;
   const community = event?.community as JsonRecord | undefined;
   const communityCustom = community?.pageCustomization as JsonRecord | undefined;
-  const fileName =
-    (typeof custom?.coverFileName === "string" && custom.coverFileName) ||
-    (typeof event?.bannerFileName === "string" && event.bannerFileName) ||
-    (typeof communityCustom?.coverFileName === "string" && communityCustom.coverFileName) ||
-    "";
-  return fileName ? cdnFileUrl(fileName) : DEFAULT_OG_IMAGE;
+  const resolved =
+    toAbsoluteOgImage(custom?.coverFileName) ||
+    toAbsoluteOgImage(event?.bannerFileName) ||
+    toAbsoluteOgImage(event?.coverImage) ||
+    toAbsoluteOgImage(event?.imageUrl) ||
+    toAbsoluteOgImage(communityCustom?.coverFileName) ||
+    toAbsoluteOgImage(community?.bannerFileName);
+  return resolved || DEFAULT_OG_IMAGE;
 }
 
 export async function fetchPublicSitemapEntities(): Promise<{
