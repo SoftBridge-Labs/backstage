@@ -273,12 +273,12 @@ const navigation: {
   icon: IconName;
   href: string;
 }[] = [
-  { id: "overview", label: "Overview", mobileLabel: "Home", icon: "home", href: "/dashboard" },
-  { id: "explore", label: "Explore clubs", mobileLabel: "Explore", icon: "search", href: "/communities" },
-  { id: "my-clubs", label: "Your clubs", mobileLabel: "Clubs", icon: "users", href: "/my-clubs" },
+  { id: "overview", label: "Home", mobileLabel: "Home", icon: "home", href: "/dashboard" },
+  { id: "explore", label: "Find clubs", mobileLabel: "Find", icon: "search", href: "/communities" },
+  { id: "my-clubs", label: "My clubs", mobileLabel: "Clubs", icon: "users", href: "/my-clubs" },
   { id: "tickets", label: "My tickets", mobileLabel: "Tickets", icon: "ticket", href: "/tickets" },
   { id: "marketplace", label: "Marketplace", mobileLabel: "Market", icon: "sparkles", href: "/marketplace" },
-  { id: "account", label: "Account & plan", mobileLabel: "Account", icon: "user", href: "/profile" },
+  { id: "account", label: "Your account", mobileLabel: "Account", icon: "user", href: "/profile" },
 ];
 
 function isRecord(value: unknown): value is JsonRecord {
@@ -2245,7 +2245,7 @@ export default function BackstageDashboard({
           </span>
         </Link>
 
-        <div className="sidebar-label">YOUR MENU</div>
+        <div className="sidebar-label">YOUR BACKSTAGE</div>
         <nav className="workspace-nav" aria-label="Main navigation">
           {navigation
             .filter((item) => !publicMode || item.id === "explore")
@@ -2344,16 +2344,6 @@ export default function BackstageDashboard({
       </aside>
 
       <main className="workspace-main">
-        {!publicMode && !plan?.isPaid && (
-          <button
-            className="offer-status-bar"
-            onClick={() => setShowAndroidAppSheet(true)}
-            type="button"
-          >
-            <span>🎁 Unlock Backstage Pro free for 1 month — Join Google Group &amp; download the Android app</span>
-            <strong>View steps →</strong>
-          </button>
-        )}
         <header className="workspace-topbar">
           <div className="topbar-breadcrumb">
             <span>Backstage</span>
@@ -2365,21 +2355,6 @@ export default function BackstageDashboard({
             </strong>
           </div>
           <div className="workspace-top-actions">
-            <button
-              aria-label="Get it on Google Play"
-              className="topbar-play-badge"
-              onClick={() => setShowAndroidAppSheet(true)}
-              style={{ background: "transparent", border: "none", padding: 0, cursor: "pointer", display: "inline-flex", alignItems: "center" }}
-              type="button"
-            >
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                alt="Get it on Google Play"
-                height={28}
-                src="/Badge_GetItOnGP_enus_Digital_Fullcolor_GooglePlay.svg"
-                style={{ display: "block", width: "auto" }}
-              />
-            </button>
             {publicMode && (
               <span className="api-status">
                 <i />

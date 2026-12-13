@@ -1191,6 +1191,58 @@ input:focus-visible {
   }
 }
 
+/* Keep sign-in controls aligned with the clearer workspace interaction system. */
+.login-card {
+  border-color: var(--line);
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 8px 28px rgba(32, 35, 31, 0.06);
+}
+
+.login-form > input,
+.password-field input {
+  min-height: 48px;
+  border-radius: 9px;
+  font-size: 14px;
+}
+
+.submit-button {
+  min-height: 48px;
+  border-radius: 9px;
+  font-size: 14px;
+}
+
+@media (max-width: 760px) {
+  .page-shell {
+    width: min(100% - 32px, 520px);
+  }
+
+  .welcome-panel {
+    min-height: auto;
+    padding-block: 36px 18px;
+  }
+
+  .welcome-panel h1 {
+    font-size: clamp(48px, 12vw, 66px);
+  }
+
+  .community-art {
+    display: none;
+  }
+
+  .welcome-footer {
+    padding-top: 12px;
+  }
+
+  .login-panel {
+    padding-block: 24px 36px;
+  }
+
+  .login-card {
+    padding: 30px 24px 22px;
+  }
+}
+
 /* Public event discovery — a simple, date-forward list inspired by local event listings. */
 .upcoming-events {
   grid-column: 1 / -1;

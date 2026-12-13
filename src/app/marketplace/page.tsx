@@ -97,12 +97,12 @@ async function loadRazorpay(): Promise<void> {
 }
 
 const navItems: { id: string; label: string; mobileLabel: string; icon: IconName; href: string }[] = [
-  { id: "overview", label: "Overview", mobileLabel: "Home", icon: "home", href: "/dashboard" },
-  { id: "explore", label: "Explore clubs", mobileLabel: "Explore", icon: "search", href: "/communities" },
-  { id: "my-clubs", label: "Your clubs", mobileLabel: "Clubs", icon: "users", href: "/my-clubs" },
+  { id: "overview", label: "Home", mobileLabel: "Home", icon: "home", href: "/dashboard" },
+  { id: "explore", label: "Find clubs", mobileLabel: "Find", icon: "search", href: "/communities" },
+  { id: "my-clubs", label: "My clubs", mobileLabel: "Clubs", icon: "users", href: "/my-clubs" },
   { id: "tickets", label: "My tickets", mobileLabel: "Tickets", icon: "ticket", href: "/tickets" },
   { id: "marketplace", label: "Marketplace", mobileLabel: "Market", icon: "sparkles", href: "/marketplace" },
-  { id: "account", label: "Account & plan", mobileLabel: "Account", icon: "user", href: "/profile" },
+  { id: "account", label: "Your account", mobileLabel: "Account", icon: "user", href: "/profile" },
 ];
 
 export default function MarketplacePage() {
@@ -532,7 +532,7 @@ export default function MarketplacePage() {
             <small>by SoftBridge Labs</small>
           </div>
         </Link>
-        <div className="sidebar-label">YOUR SPACE</div>
+        <div className="sidebar-label">YOUR BACKSTAGE</div>
         <nav aria-label="Main navigation" className="workspace-nav">
           {navItems.map((item) => (
             <Link

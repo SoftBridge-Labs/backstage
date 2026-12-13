@@ -780,3 +780,46 @@
     border-radius: 17px;
   }
 }
+
+.marketplace-workspace .marketplace-panel {
+  border-color: #e5e7df;
+  border-radius: 14px;
+  box-shadow: 0 2px 10px rgba(32, 35, 31, 0.035);
+}
+
+.marketplace-workspace .marketplace-card {
+  border-color: #e5e7df;
+  border-radius: 13px;
+  box-shadow: 0 2px 9px rgba(32, 35, 31, 0.035);
+}
+
+.marketplace-workspace .marketplace-card:hover {
+  border-color: #d5dbd0;
+  box-shadow: 0 8px 20px rgba(32, 35, 31, 0.065);
+  transform: translateY(-1px);
+}
+
+.marketplace-workspace :is(.marketplace-form input, .marketplace-form textarea, .marketplace-form select) {
+  border-radius: 9px;
+  font-size: 14px;
+}
+
+.marketplace-workspace .marketplace-contact-dialog {
+  border-radius: 16px;
+}
+
+@media (max-width: 760px) {
+  .marketplace-workspace .marketplace-tabs {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 7px;
+    overflow: visible;
+  }
+
+  .marketplace-workspace .marketplace-tabs .my-clubs-tab {
+    min-height: 46px;
+    padding: 8px 9px;
+    white-space: normal;
+    text-align: center;
+  }
+}

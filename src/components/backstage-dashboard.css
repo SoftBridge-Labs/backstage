@@ -8013,3 +8013,411 @@ a:hover {
     min-height: 46px;
   }
 }
+
+/* A calmer, consistent interaction system shared by every Backstage workspace page. */
+.workspace {
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.workspace-sidebar {
+  width: 248px;
+  padding: 28px 16px 18px;
+  border-right-color: var(--line);
+  background: #fff;
+}
+
+.workspace-brand {
+  min-height: 42px;
+  padding-inline: 10px;
+}
+
+.sidebar-label {
+  margin: 38px 10px 12px;
+  color: var(--muted);
+  font-size: 10px;
+  letter-spacing: 0.12em;
+}
+
+.workspace-nav {
+  gap: 5px;
+}
+
+.workspace-nav-item {
+  min-height: 46px;
+  gap: 12px;
+  padding-inline: 12px;
+  border-radius: 11px;
+  color: #62665e;
+  font-size: 13px;
+  font-weight: 550;
+}
+
+.workspace-nav-item:hover {
+  background: #f5f5f0;
+  color: var(--green);
+  transform: translateX(2px);
+}
+
+.workspace-nav-item.is-active {
+  background: #eaf0e7;
+  color: var(--green);
+  font-weight: 700;
+}
+
+.workspace-nav-item.is-active::before {
+  left: -16px;
+  width: 3px;
+  background: var(--green);
+}
+
+.nav-icon {
+  display: grid;
+  width: 22px;
+  height: 22px;
+  flex: 0 0 auto;
+  place-items: center;
+  color: #777b72;
+}
+
+.sidebar-promo {
+  margin: auto 2px 18px;
+  padding: 15px;
+  border-radius: 12px;
+  background: #f7f6f0;
+}
+
+.sidebar-profile {
+  min-height: 56px;
+  gap: 10px;
+  padding: 14px 4px 0;
+}
+
+.workspace-main {
+  min-width: 0;
+}
+
+.workspace-topbar {
+  min-height: 68px;
+  padding-inline: clamp(24px, 4vw, 56px);
+  border-bottom-color: var(--line);
+  background: rgba(255, 255, 255, 0.92);
+  box-shadow: none;
+}
+
+.topbar-breadcrumb {
+  gap: 9px;
+  font-size: 12px;
+}
+
+.topbar-breadcrumb strong {
+  color: var(--ink);
+  font-size: 13px;
+}
+
+.workspace-top-actions {
+  gap: 12px;
+}
+
+.workspace-content {
+  width: min(100%, 1380px);
+  padding: clamp(28px, 4vw, 48px) clamp(24px, 4vw, 56px) 72px;
+}
+
+.workspace-content :is(.page-heading-row, .home-feed-heading, .section-heading) {
+  gap: 18px;
+}
+
+.workspace-content :is(.page-heading-row, .home-feed-heading) h1 {
+  color: var(--ink);
+  font-size: clamp(32px, 3.5vw, 42px);
+  line-height: 1.12;
+}
+
+.workspace-content :is(.page-heading-row, .home-feed-heading) p {
+  max-width: 60ch;
+  color: #6c7067;
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+.workspace-content .section-heading h2 {
+  color: var(--ink);
+  font-size: 24px;
+}
+
+.workspace-content :is(
+  .stat-card,
+  .club-card,
+  .event-card,
+  .ticket-card,
+  .account-card,
+  .members-panel,
+  .invite-panel,
+  .marketplace-panel,
+  .managed-event-card,
+  .usage-card,
+  .usage-community,
+  .plan-info-note,
+  .empty-panel,
+  .home-profile-card,
+  .home-rail-section,
+  .premium-insights-card,
+  .invite-code-card,
+  .invite-preview-card,
+  .event-detail,
+  .event-editor-section,
+  .event-live-preview
+) {
+  border-color: #e5e7df;
+  border-radius: 14px;
+  background-color: #fff;
+  box-shadow: 0 2px 10px rgba(32, 35, 31, 0.035);
+}
+
+.workspace-content :is(.club-card, .event-card, .ticket-card, .managed-event-card):hover {
+  border-color: #d5dbd0;
+  box-shadow: 0 8px 20px rgba(32, 35, 31, 0.065);
+  transform: translateY(-1px);
+}
+
+.workspace-content :is(
+  input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="file"]),
+  select,
+  textarea
+) {
+  min-height: 46px;
+  border-color: #dedfd7;
+  border-radius: 9px;
+  background-color: #fff;
+  color: var(--ink);
+  font-size: 14px;
+}
+
+.workspace-content textarea {
+  min-height: 112px;
+  line-height: 1.55;
+}
+
+.workspace-content input:is([type="checkbox"], [type="radio"]) {
+  width: 18px;
+  height: 18px;
+  min-height: 18px;
+  flex: 0 0 auto;
+  accent-color: var(--green);
+}
+
+.workspace-content :is(
+  input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="file"]),
+  select,
+  textarea
+):focus {
+  border-color: #8ca087;
+  box-shadow: 0 0 0 3px rgba(47, 80, 60, 0.12);
+}
+
+.workspace-content .button {
+  min-height: 44px;
+  padding-inline: 17px;
+  border-radius: 9px;
+  font-size: 13px;
+  font-weight: 650;
+  letter-spacing: 0;
+  box-shadow: none;
+}
+
+.workspace-content .button-primary,
+.workspace-content .button-dark {
+  background: var(--green);
+}
+
+.workspace-content .button-primary:hover:not(:disabled),
+.workspace-content .button-dark:hover:not(:disabled) {
+  background: #274432;
+  box-shadow: 0 5px 12px rgba(47, 80, 60, 0.15);
+}
+
+.workspace-content .button-outline {
+  border-color: #d9ddd4;
+  background: #fff;
+  color: #495448;
+}
+
+.workspace-content :is(.back-link, .inline-link, .text-button) {
+  min-height: 40px;
+  font-size: 13px;
+}
+
+.workspace-content :is(.club-search, .home-search-controls, .manage-events-toolbar) {
+  border-color: #e5e7df;
+  border-radius: 13px;
+  background: #fff;
+  box-shadow: 0 2px 10px rgba(32, 35, 31, 0.035);
+}
+
+.workspace-content .workspace-notice {
+  min-height: 48px;
+  border-radius: 11px;
+  font-size: 13px;
+}
+
+.workspace-content :is(.club-description, .event-detail-description, .marketplace-description) {
+  color: #62675e;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.workspace-content :is(.club-location, .stat-card > small, .profile-copy small) {
+  font-size: 12px;
+}
+
+.workspace-content .empty-panel.empty-panel-large {
+  min-height: 160px;
+  padding: 22px;
+  border-style: dashed;
+  background: #fbfcf9;
+  box-shadow: none;
+}
+
+.workspace-content .event-detail {
+  max-width: 960px;
+  padding: clamp(22px, 4vw, 44px);
+}
+
+.workspace-content .dialog-actions,
+.workspace-content .event-editor-footer,
+.workspace-content .club-hero-actions,
+.workspace-content .event-detail-actions,
+.workspace-content .event-detail-action-buttons,
+.workspace-content .managed-event-actions,
+.workspace-content .rsvp-request-actions {
+  gap: 10px;
+}
+
+.quick-create-trigger {
+  min-height: 42px;
+  padding-inline: 15px;
+  border-radius: 10px;
+  background: var(--green);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+  box-shadow: none;
+}
+
+.quick-create-trigger:hover {
+  background: #274432;
+  transform: translateY(-1px);
+}
+
+.quick-create-popover {
+  border-color: var(--line);
+  border-radius: 12px;
+  box-shadow: 0 12px 28px rgba(32, 35, 31, 0.12);
+}
+
+@media (max-width: 1050px) {
+  .workspace {
+    grid-template-columns: 224px minmax(0, 1fr);
+  }
+
+  .workspace-sidebar {
+    width: 224px;
+  }
+}
+
+@media (max-width: 760px) {
+  .workspace {
+    padding-bottom: calc(78px + env(safe-area-inset-bottom));
+  }
+
+  .workspace-sidebar {
+    padding: 6px max(8px, env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left));
+  }
+
+  .workspace-sidebar .workspace-nav {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 2px;
+  }
+
+  .workspace-sidebar .workspace-nav-item {
+    min-height: 58px;
+    gap: 4px;
+    border-radius: 11px;
+    font-size: 10px;
+    font-weight: 600;
+  }
+
+  .workspace-sidebar .workspace-nav-item.is-active {
+    background: #eaf0e7;
+  }
+
+  .workspace-sidebar .workspace-nav-item .nav-icon {
+    width: 22px;
+    height: 22px;
+  }
+
+  .workspace-topbar {
+    min-height: 62px;
+    padding-inline: 16px;
+  }
+
+  .workspace-top-actions {
+    gap: 8px;
+  }
+
+  .workspace-content {
+    padding: 24px 18px 34px;
+  }
+
+  .workspace-content :is(.page-heading-row, .home-feed-heading, .section-heading) {
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .workspace-content :is(.page-heading-row, .home-feed-heading) > .button {
+    width: 100%;
+  }
+
+  .workspace-content :is(.club-grid, .home-event-grid, .home-discovery-rail) {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px), 1fr));
+    gap: 12px;
+  }
+
+  .workspace-content :is(.club-search, .home-search-controls) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .workspace-content .club-search > .button {
+    width: 100%;
+  }
+
+  .workspace-content .event-detail {
+    padding: 20px 17px;
+  }
+
+  .workspace-content .event-detail-action-buttons {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 390px) {
+  .workspace-sidebar .workspace-nav-item {
+    font-size: 9px;
+  }
+
+  .workspace-content {
+    padding-inline: 14px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .workspace-nav-item,
+  .workspace-content :is(.club-card, .event-card, .ticket-card, .managed-event-card),
+  .workspace-content .button,
+  .quick-create-trigger {
+    transition-duration: 0.01ms;
+  }
+}
