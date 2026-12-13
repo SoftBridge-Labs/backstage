@@ -2245,7 +2245,7 @@ export default function BackstageDashboard({
           </span>
         </Link>
 
-        <div className="sidebar-label">YOUR SPACE</div>
+        <div className="sidebar-label">YOUR MENU</div>
         <nav className="workspace-nav" aria-label="Main navigation">
           {navigation
             .filter((item) => !publicMode || item.id === "explore")
@@ -3040,6 +3040,20 @@ function OverviewView({
   return (
     <div className="home-discovery">
       <main className="home-discovery-main">
+        <div className="home-feed-heading">
+          <div>
+            <div className="home-mobile-greeting">
+              Hi{name ? `, ${name.split(" ")[0]}` : ""}
+            </div>
+            <div className="section-eyebrow">BACKSTAGE DISCOVERY</div>
+            <h1>Find your next good thing</h1>
+            <p>Meet people nearby, learn something new, and show up for what you love.</p>
+          </div>
+          <Link className="button button-outline" href="/communities">
+            Browse clubs
+          </Link>
+        </div>
+
         <form
           className="home-search"
           onSubmit={(event) => {
@@ -3059,20 +3073,6 @@ function OverviewView({
             <button className="button button-dark" type="submit">Search</button>
           </div>
         </form>
-
-        <div className="home-feed-heading">
-          <div>
-            <div className="home-mobile-greeting">
-              Hi{name ? `, ${name.split(" ")[0]}` : ""}
-            </div>
-            <div className="section-eyebrow">BACKSTAGE DISCOVERY</div>
-            <h1>Find your next good thing</h1>
-            <p>Meet people nearby, learn something new, and show up for what you love.</p>
-          </div>
-          <Link className="button button-outline" href="/communities">
-            Browse clubs
-          </Link>
-        </div>
 
         <div className="home-feed-tabs" role="tablist" aria-label="Event recommendations">
           <button

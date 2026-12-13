@@ -80,7 +80,7 @@ export default function QuickCreateMenu({
       <button
         aria-expanded={open}
         aria-haspopup="menu"
-        aria-label="Quick create"
+        aria-label="Create a club or event"
         className={`quick-create-trigger ${open ? "is-open" : ""}`}
         onClick={() => {
           setOpen((prev) => {
@@ -88,10 +88,11 @@ export default function QuickCreateMenu({
             return !prev;
           });
         }}
-        title="Quick create"
+        title="Create a club or event"
         type="button"
       >
         <Icon name="plus" size={18} />
+        <span className="quick-create-label">Create</span>
       </button>
 
       {open && (

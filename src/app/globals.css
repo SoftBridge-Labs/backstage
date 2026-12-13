@@ -1252,6 +1252,69 @@ input:focus-visible {
 .upcoming-events-empty { padding: 20px; border: 1px dashed #dce3d8; border-radius: 12px; color: #697167; font-size: 14px; }
 
 @media (max-width: 900px) { .upcoming-events-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+.welcome-panel > .welcome-explore-button {
+  margin-top: 20px;
+}
+
+.login-card {
+  padding-top: 32px;
+}
+
+.card-kicker {
+  margin-bottom: 18px;
+}
+
+.login-description {
+  margin-bottom: 20px;
+}
+
+.password-label-row {
+  margin-top: 14px;
+}
+
+.submit-button {
+  min-height: 48px;
+  margin-top: 18px;
+}
+
+.signup-prompt {
+  margin-top: 17px;
+}
+
+.card-footnote {
+  margin-top: 18px;
+  padding-top: 14px;
+}
+
+.login-panel {
+  justify-content: flex-start;
+  padding-top: 32px;
+  padding-bottom: 28px;
+}
+
+@media (max-width: 900px) {
+  .login-panel {
+    padding-top: 24px;
+    padding-bottom: 24px;
+  }
+
+  .welcome-panel > .welcome-explore-button {
+    align-self: flex-start;
+  }
+}
+
+@media (max-width: 620px) {
+  .welcome-panel > .welcome-explore-button {
+    min-height: 48px;
+    align-self: stretch;
+    justify-content: center;
+  }
+
+  .login-card {
+    padding-top: 28px;
+  }
+}
 @media (max-width: 620px) {
   .upcoming-events { margin: 8px 0 18px; padding: 20px 16px; border-radius: 16px; }
   .upcoming-events-heading { align-items: flex-start; flex-direction: column; gap: 12px; margin-bottom: 18px; }
@@ -1494,5 +1557,78 @@ p {
 @media (max-width: 640px) {
   .certificate-verify-page {
     padding: 20px 12px;
+  }
+}
+
+/* Sign-in polish: clearer hierarchy, stronger focus, and calmer interactions. */
+.page-shell .topbar {
+  min-height: 78px;
+}
+
+.page-shell .brand,
+.page-shell .topbar-note,
+.page-shell .page-footer a {
+  transition: color 160ms ease;
+}
+
+.page-shell .login-card {
+  border-color: rgba(32, 35, 31, 0.08);
+  border-radius: 18px;
+  background: #fffefa;
+  box-shadow: 0 18px 48px rgba(44, 46, 37, 0.09);
+  transition: box-shadow 180ms ease, transform 180ms ease;
+}
+
+.page-shell .login-card:focus-within {
+  box-shadow: 0 20px 52px rgba(44, 46, 37, 0.12);
+}
+
+.page-shell .login-form > input,
+.page-shell .password-field input {
+  min-height: 48px;
+  border-radius: 9px;
+  transition: border-color 160ms ease, box-shadow 160ms ease, background 160ms ease;
+}
+
+.page-shell .login-form > input:focus,
+.page-shell .password-field input:focus {
+  border-color: #829679;
+  background: #fff;
+  box-shadow: 0 0 0 4px rgba(121, 146, 115, 0.13);
+}
+
+.page-shell .submit-button,
+.page-shell .button-outline {
+  min-height: 48px;
+  border-radius: 9px;
+}
+
+.page-shell .submit-button:focus-visible,
+.page-shell .button-outline:focus-visible,
+.page-shell .password-toggle:focus-visible {
+  outline: 3px solid rgba(231, 117, 77, 0.42);
+  outline-offset: 3px;
+}
+
+.page-shell .upcoming-event-card {
+  transition: border-color 160ms ease, box-shadow 160ms ease, transform 160ms ease;
+}
+
+.page-shell .upcoming-event-card:hover {
+  transform: translateY(-2px);
+}
+
+@media (max-width: 760px) {
+  .page-shell .topbar {
+    min-height: 70px;
+  }
+
+  .page-shell .login-card {
+    padding: 32px 26px 23px;
+    border-radius: 16px;
+  }
+
+  .page-shell .login-card h2 {
+    font-size: clamp(32px, 9vw, 38px);
   }
 }

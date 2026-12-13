@@ -216,6 +216,14 @@ export default function Home() {
             make plans worth showing up for.
           </p>
 
+          <button
+            className="button button-dark welcome-explore-button"
+            onClick={() => setShowAllEvents(true)}
+            type="button"
+          >
+            Explore events <ArrowIcon />
+          </button>
+
           <div className="community-art" aria-label="A snapshot of the Backstage community">
             <div className="art-sun" />
             <div className="art-orbit orbit-one" />
@@ -258,13 +266,6 @@ export default function Home() {
             <span className="footer-heart"><Icon name="heart" size={15} filled /></span>
           </div>
 
-          <button 
-            className="button button-dark" 
-            onClick={() => setShowAllEvents(true)}
-            type="button"
-          >
-            Explore events <ArrowIcon />
-          </button>
         </section>
 
         <section className="login-panel" aria-labelledby="login-title">

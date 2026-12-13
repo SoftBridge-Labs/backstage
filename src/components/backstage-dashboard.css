@@ -7755,3 +7755,92 @@ a:hover {
   letter-spacing: -0.025em;
   color: inherit;
 }
+
+/* Shared presentation polish for account, event, community, and marketplace views. */
+.workspace .workspace-nav-item {
+  min-height: 44px;
+  border-radius: 10px;
+  transition: color 150ms ease, background 150ms ease, transform 150ms ease;
+}
+
+.workspace .workspace-nav-item.is-active {
+  border-radius: 10px;
+}
+
+.workspace .workspace-topbar {
+  box-shadow: 0 3px 14px rgba(32, 35, 31, 0.025);
+}
+
+.workspace-content .page-heading-row {
+  align-items: center;
+  margin-bottom: 24px;
+}
+
+.workspace-content .page-heading-row h1 {
+  text-wrap: balance;
+}
+
+.workspace-content :is(
+  .stat-card,
+  .club-card,
+  .event-card,
+  .ticket-card,
+  .account-card,
+  .members-panel,
+  .invite-panel,
+  .marketplace-panel,
+  .managed-event-card
+) {
+  border-radius: 14px;
+  box-shadow: 0 4px 18px rgba(32, 35, 31, 0.045);
+  transition: border-color 150ms ease, box-shadow 150ms ease, transform 150ms ease;
+}
+
+.workspace-content :is(.club-card, .event-card, .ticket-card):hover {
+  border-color: #d7ddd1;
+  box-shadow: 0 10px 24px rgba(32, 35, 31, 0.075);
+}
+
+.workspace-content :is(input, select, textarea):focus-visible,
+.workspace-content :is(button, a):focus-visible {
+  outline: 3px solid rgba(231, 117, 77, 0.38);
+  outline-offset: 3px;
+}
+
+.workspace-content .button {
+  min-height: 42px;
+  border-radius: 9px;
+  transition: color 150ms ease, background 150ms ease, border-color 150ms ease, box-shadow 150ms ease, transform 150ms ease;
+}
+
+@media (max-width: 768px) {
+  .workspace .workspace-topbar {
+    box-shadow: 0 3px 12px rgba(32, 35, 31, 0.035);
+  }
+
+  .workspace-content .page-heading-row {
+    align-items: flex-start;
+  }
+
+  .workspace-content :is(
+    .stat-card,
+    .club-card,
+    .event-card,
+    .ticket-card,
+    .account-card,
+    .members-panel,
+    .invite-panel,
+    .marketplace-panel,
+    .managed-event-card
+  ) {
+    border-radius: 13px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .workspace .workspace-nav-item,
+  .workspace-content :is(.stat-card, .club-card, .event-card, .ticket-card, .account-card, .members-panel, .invite-panel, .marketplace-panel, .managed-event-card),
+  .workspace-content .button {
+    transition-duration: 0.01ms;
+  }
+}
