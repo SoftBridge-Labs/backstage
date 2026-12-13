@@ -5,10 +5,13 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Icon, { type IconName } from "@/components/backstage-icon";
+import EventCalendarActions from "@/components/event-calendar-actions";
+import EventV13Ops from "@/components/event-v13-ops";
 import GuestRsvpAuthSheet from "@/components/guest-rsvp-auth-sheet";
 import QuickCreateMenu from "@/components/quick-create-menu";
 import {
   ApiError,
+  assignClubStaff,
   backstageRequest,
   cdnFileUrl,
   linkEventForm,
@@ -182,7 +185,7 @@ type ClubMember = {
   uid?: string;
   name: string;
   avatar_url?: string;
-  role: "owner" | "co_organizer" | "member";
+  role: "owner" | "co_organizer" | "checkin_staff" | "marketing" | "member";
 };
 
 type ClubAnalytics = {
@@ -2597,6 +2600,7 @@ export default function BackstageDashboard({
               }}
               onNext={() => setMemberOffset((current) => current + 50)}
               onPrevious={() => setMemberOffset((current) => Math.max(0, current - 50))}
+              token={token}
             />
           )}
           {view === "analytics" && selectedClub && (
@@ -2711,6 +2715,14 @@ export default function BackstageDashboard({
           clubName={selectedClub?.name || "your club"}
           clubIsPro={selectedClub?.planCode === "PAID_PRO"}
           isPaid={Boolean(plan?.isPaid)}
+          manageableClubs={myClubs.filter(
+            (c) => canManageClubEvents(c) && Boolean(clubIdentifier(c)),
+          )}
+          selectedClubId={clubIdentifier(selectedClub)}
+          onSelectClub={(id) => {
+            const found = myClubs.find((c) => clubIdentifier(c) === id);
+            if (found) setSelectedClub(found);
+          }}
           onClose={() => {
             const cid = communityRouteIdentifier(selectedClub);
             setView(cid ? "club" : "my-clubs");
@@ -3673,6 +3685,7 @@ function ManagedEventCard({
   certificateRefreshVersion: number;
 }) {
   const [showCertificates, setShowCertificates] = useState(false);
+  const [showOps, setShowOps] = useState(false);
   const [certificates, setCertificates] = useState<ManagedCertificate[]>([]);
   const [isLoadingCertificates, setIsLoadingCertificates] = useState(false);
   const [certificatesError, setCertificatesError] = useState("");
@@ -3744,6 +3757,15 @@ function ManagedEventCard({
         {event.status === "published" && !isArchived && (
           <button className="button button-outline" onClick={onShareEvent} type="button">
             Share event
+          </button>
+        )}
+        {event.status === "published" && !isArchived && (
+          <button
+            className="button button-outline"
+            onClick={() => setShowOps((prev) => !prev)}
+            type="button"
+          >
+            {showOps ? "Hide operations" : "Operations"}
           </button>
         )}
         <button
@@ -3890,6 +3912,15 @@ function ManagedEventCard({
           ) : (
             <p className="field-hint">No certificates have been issued for this event yet.</p>
           )}
+        </div>
+      )}
+      {showOps && (
+        <div style={{ gridColumn: "1 / -1" }}>
+          <EventV13Ops
+            clubIdOrSlug={event.community?.slug}
+            eventId={id}
+            token={token}
+          />
         </div>
       )}
     </article>
@@ -4209,6 +4240,7 @@ function ClubMembersView({
   onLeave,
   onNext,
   onPrevious,
+  token,
 }: {
   club: Club;
   members: ClubMember[];
@@ -4225,7 +4257,53 @@ function ClubMembersView({
   onLeave: () => void;
   onNext: () => void;
   onPrevious: () => void;
+  token: string;
 }) {
+  const [memberQuery, setMemberQuery] = useState("");
+  const [openRoleUid, setOpenRoleUid] = useState<string | null>(null);
+  const [staffBusyUid, setStaffBusyUid] = useState<string>("");
+  const [roleOverrides, setRoleOverrides] = useState<Record<string, string>>({});
+
+  useEffect(() => {
+    if (!openRoleUid) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setOpenRoleUid(null);
+    };
+    const onClick = () => setOpenRoleUid(null);
+    document.addEventListener("keydown", onKey);
+    document.addEventListener("click", onClick);
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.removeEventListener("click", onClick);
+    };
+  }, [openRoleUid]);
+
+  const filteredMembers = useMemo(() => {
+    const q = memberQuery.trim().toLowerCase();
+    if (!q) return members;
+    return members.filter((m) =>
+      [m.name, m.role, m.uid].some((v) => String(v || "").toLowerCase().includes(q)),
+    );
+  }, [memberQuery, members]);
+
+  async function handleSelectRole(uid: string, roleKey: "member" | "co_organizer" | "MARKETING" | "CHECKIN_STAFF") {
+    setOpenRoleUid(null);
+    if (roleKey === "member" || roleKey === "co_organizer") {
+      setRoleOverrides((prev) => ({ ...prev, [uid]: roleKey }));
+      onChangeRole(uid, roleKey);
+      return;
+    }
+    const clubIdOrSlug = communityRouteIdentifier(club);
+    if (!clubIdOrSlug || !token) return;
+    setStaffBusyUid(uid);
+    try {
+      await assignClubStaff(clubIdOrSlug, { targetUid: uid, role: roleKey }, token);
+      setRoleOverrides((prev) => ({ ...prev, [uid]: roleKey.toLowerCase() }));
+    } finally {
+      setStaffBusyUid("");
+    }
+  }
+
   return (
     <section className="section-block member-directory">
       <div className="page-heading-row">
@@ -4240,15 +4318,35 @@ function ClubMembersView({
           </button>
         )}
       </div>
+      <div style={{ marginBottom: 14 }}>
+        <input
+          aria-label="Search members"
+          onChange={(e) => setMemberQuery(e.target.value)}
+          placeholder="Search members by name or role…"
+          style={{
+            width: "100%",
+            maxWidth: 360,
+            border: "1px solid rgba(25, 31, 24, 0.2)",
+            borderRadius: 10,
+            padding: "9px 12px",
+            background: "#fff",
+          }}
+          type="search"
+          value={memberQuery}
+        />
+      </div>
       {isLoading ? (
         <div className="loading-panel"><span className="button-spinner" /> Loading members…</div>
-      ) : members.length ? (
+      ) : filteredMembers.length ? (
         <div className="member-list">
-          {members.map((member, index) => {
+          {filteredMembers.map((member, index) => {
             const busy = Boolean(member.uid && (
               busyAction === `member-role:${member.uid}` ||
-              busyAction === `member-remove:${member.uid}`
+              busyAction === `member-remove:${member.uid}` ||
+              staffBusyUid === member.uid
             ));
+            const effectiveRole = (member.uid && roleOverrides[member.uid]) || member.role;
+            const isMenuOpen = Boolean(member.uid && openRoleUid === member.uid);
             return (
               <article className="member-card" key={member.uid || `${member.name}-${offset + index}`}>
                 {member.avatar_url ? (
@@ -4267,20 +4365,56 @@ function ClubMembersView({
                 )}
                 <div className="member-card-copy">
                   <strong>{member.name}</strong>
-                  <span>{member.role.replace("_", " ")}</span>
+                  <span>{effectiveRole.replace(/_/g, " ")}</span>
                 </div>
                 {canManageRoles && member.uid && member.role !== "owner" && (
-                  <button
-                    className="button button-outline button-mini"
-                    disabled={busy}
-                    onClick={() => onChangeRole(
-                      member.uid || "",
-                      member.role === "co_organizer" ? "member" : "co_organizer",
+                  <div style={{ position: "relative" }} onClick={(e) => e.stopPropagation()}>
+                    <button
+                      aria-expanded={isMenuOpen}
+                      aria-haspopup="menu"
+                      className="button button-outline button-mini"
+                      disabled={busy}
+                      onClick={() => setOpenRoleUid(isMenuOpen ? null : member.uid || null)}
+                      type="button"
+                    >
+                      {busy ? "Saving…" : `Role: ${effectiveRole.replace(/_/g, " ")} ▾`}
+                    </button>
+                    {isMenuOpen && (
+                      <div
+                        className="quick-create-popover"
+                        role="menu"
+                        style={{
+                          right: 0,
+                          minWidth: 180,
+                          maxHeight: 200,
+                          overflowY: "auto",
+                          zIndex: 50,
+                          ...(index >= filteredMembers.length - 2
+                            ? { top: "auto", bottom: "calc(100% + 6px)" }
+                            : {}),
+                        }}
+                      >
+                        {(
+                          [
+                            { key: "member", label: "Member" },
+                            { key: "co_organizer", label: "Co-Organizer" },
+                            { key: "MARKETING", label: "Marketing" },
+                            { key: "CHECKIN_STAFF", label: "Check-In Staff" },
+                          ] as const
+                        ).map((opt) => (
+                          <button
+                            className="quick-create-item"
+                            key={opt.key}
+                            onClick={() => void handleSelectRole(member.uid || "", opt.key)}
+                            role="menuitem"
+                            type="button"
+                          >
+                            <span>{opt.label}</span>
+                          </button>
+                        ))}
+                      </div>
                     )}
-                    type="button"
-                  >
-                    {member.role === "co_organizer" ? "Remove organizer" : "Make organizer"}
-                  </button>
+                  </div>
                 )}
                 {canManageMembers && member.uid && member.role !== "owner" && (
                   <button
@@ -4781,6 +4915,18 @@ function EventDetailView({
             </a>
           )}
         </div>
+      )}
+      {event.status === "published" && !event.archivedAt && (
+        <EventCalendarActions
+          event={{
+            title: event.title,
+            description: event.description,
+            locationOrUrl: event.locationOrUrl,
+            startsAt: event.startsAt,
+            endsAt: event.endsAt,
+          }}
+          ticketCode={alreadyRegistered ? event.myRsvp?.ticketCode : undefined}
+        />
       )}
       {!publicMode && canManage && !event.archivedAt && (
         <div className="event-detail-actions">
@@ -5943,6 +6089,9 @@ function CreateEventDialog({
   isPaid = false,
   initialEvent,
   isEditing = false,
+  manageableClubs,
+  selectedClubId,
+  onSelectClub,
   onClose,
   onSubmit,
 }: {
@@ -5952,6 +6101,9 @@ function CreateEventDialog({
   isPaid?: boolean;
   initialEvent?: EventRecord;
   isEditing?: boolean;
+  manageableClubs?: Club[];
+  selectedClubId?: string;
+  onSelectClub?: (clubId: string) => void;
   onClose: () => void;
   onSubmit: (values: {
     title: string;
@@ -6069,6 +6221,21 @@ function CreateEventDialog({
       >
         <div className="event-editor-layout">
           <div className="event-editor-fields">
+        {!isEditing && manageableClubs && manageableClubs.length > 1 && onSelectClub && (
+          <label>
+            Publish under club
+            <select
+              onChange={(e) => onSelectClub(e.target.value)}
+              value={selectedClubId || ""}
+            >
+              {manageableClubs.map((c) => (
+                <option key={clubIdentifier(c)} value={clubIdentifier(c)}>
+                  {c.name}
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
         <label>
           Event title
           <input

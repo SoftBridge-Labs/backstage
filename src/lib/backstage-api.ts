@@ -471,3 +471,119 @@ export function unlinkEventForm(eventId: string, token: string): Promise<JsonRec
     },
   );
 }
+
+export type ClubStaffRole = "CO_ORGANIZER" | "MARKETING" | "CHECKIN_STAFF";
+
+export function listClubStaff(idOrSlug: string, token: string): Promise<JsonRecord> {
+  return backstageRequest<JsonRecord>(
+    `/backstage/clubs/${encodeURIComponent(idOrSlug)}/staff`,
+    token,
+  );
+}
+
+export function assignClubStaff(
+  idOrSlug: string,
+  payload: { targetUid: string; role: ClubStaffRole },
+  token: string,
+): Promise<JsonRecord> {
+  return backstageRequest<JsonRecord>(
+    `/backstage/clubs/${encodeURIComponent(idOrSlug)}/staff`,
+    token,
+    {
+      method: "POST",
+      body: JSON.stringify(payload),
+    },
+  );
+}
+
+export function checkinTicket(ticketCode: string, token: string): Promise<JsonRecord> {
+  return backstageRequest<JsonRecord>(
+    `/backstage/tickets/${encodeURIComponent(ticketCode)}/checkin`,
+    token,
+    { method: "POST" },
+  );
+}
+
+export function syncEventCheckins(
+  eventId: string,
+  scans: Array<{ ticketCode: string; scannedAt: string }>,
+  token: string,
+): Promise<JsonRecord> {
+  return backstageRequest<JsonRecord>(
+    `/backstage/events/${encodeURIComponent(eventId)}/checkin/sync`,
+    token,
+    {
+      method: "POST",
+      body: JSON.stringify({ scans }),
+    },
+  );
+}
+
+export function createEventPromoCode(
+  eventId: string,
+  payload: { code: string; discountType: "PERCENT" | "FIXED"; value: number; maxUses?: number },
+  token: string,
+): Promise<JsonRecord> {
+  return backstageRequest<JsonRecord>(
+    `/backstage/events/${encodeURIComponent(eventId)}/promo-codes`,
+    token,
+    {
+      method: "POST",
+      body: JSON.stringify(payload),
+    },
+  );
+}
+
+export function validateEventPromoCode(
+  eventId: string,
+  payload: { code: string; baseAmount: number },
+  token: string,
+): Promise<JsonRecord> {
+  return backstageRequest<JsonRecord>(
+    `/backstage/events/${encodeURIComponent(eventId)}/promo-codes/validate`,
+    token,
+    {
+      method: "POST",
+      body: JSON.stringify(payload),
+    },
+  );
+}
+
+export function joinEventWaitlist(eventId: string, token: string): Promise<JsonRecord> {
+  return backstageRequest<JsonRecord>(
+    `/backstage/events/${encodeURIComponent(eventId)}/waitlist`,
+    token,
+    { method: "POST" },
+  );
+}
+
+export async function downloadEventCsv(eventId: string, token: string): Promise<void> {
+  const response = await fetch(
+    `${apiBaseUrl}/backstage/events/${encodeURIComponent(eventId)}/export.csv`,
+    {
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    },
+  );
+  if (!response.ok) {
+    throw new ApiError("Could not export attendee CSV.", response.status);
+  }
+  const blob = await response.blob();
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `event-${eventId}-attendees.csv`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+}
+
+export function sendEventReminders(eventId: string, token: string): Promise<JsonRecord> {
+  return backstageRequest<JsonRecord>(
+    `/backstage/events/${encodeURIComponent(eventId)}/reminders`,
+    token,
+    { method: "POST" },
+  );
+}
