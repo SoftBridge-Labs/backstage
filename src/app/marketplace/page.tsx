@@ -35,11 +35,12 @@ type RazorpayPayment = {
 
 type RazorpayCheckoutOptions = {
   key: string;
-  amount: number;
-  currency: string;
+  amount?: number;
+  currency?: string;
   name: string;
   description: string;
-  order_id: string;
+  order_id?: string;
+  subscription_id?: string;
   handler: (payment: RazorpayPayment) => void | Promise<void>;
   modal?: { ondismiss?: () => void };
 };
