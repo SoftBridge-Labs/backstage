@@ -1,0 +1,752 @@
+/* Club cards, usage meters, and profile promotion toggle polish */
+.club-card {
+  display: flex;
+  flex-direction: column;
+}
+
+.club-card-open {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+}
+
+.club-card-copy {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+}
+
+.club-card .club-description {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.club-card .topic-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 12px 0 0;
+}
+
+.club-card .topic-list i {
+  padding: 4px 10px;
+  font-size: 11px;
+  line-height: 1.2;
+}
+
+.club-card .club-card-footer {
+  margin-top: auto;
+  min-height: 52px;
+  padding: 12px 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.usage-meter > div:first-child {
+  align-items: baseline;
+  gap: 12px;
+}
+
+.usage-meter > div:first-child span {
+  min-width: 0;
+}
+
+.usage-meter > div:first-child strong {
+  flex-shrink: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.workspace-content > .account-promotion-preference {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 22px;
+  margin: 20px 0 0;
+  padding: 18px 20px;
+}
+
+.workspace-content > .account-promotion-preference .promotion-preference-copy {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.workspace-content > .account-promotion-preference .promotion-preference-switch {
+  flex: 0 0 auto;
+  align-self: center;
+}
+
+.home-mobile-greeting {
+  display: block;
+  margin: 0 0 8px;
+  font-family: "Newsreader", Georgia, "Times New Roman", serif;
+  font-size: clamp(32px, 4.2vw, 48px);
+  font-weight: 500;
+  line-height: 1.05;
+  letter-spacing: -0.025em;
+  color: inherit;
+}
+
+/* ===== Redesigned UI action primitives ===== */
+.section-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.dialog-actions {
+  flex-wrap: wrap;
+}
+
+.cancel-ticket {
+  color: #b4533a;
+  border-color: #e4c4bc;
+  background: rgba(180, 83, 58, 0.06);
+}
+
+.cancel-ticket:hover {
+  border-color: #c05f4b;
+  color: #8f3a28;
+}
+
+.empty-panel-cta {
+  margin-left: 0;
+}
+
+/* Sidebar / topbar Google Play badge buttons (replaces inline styles) */
+.sidebar-promo .sidebar-promo-button {
+  display: block;
+  width: 100%;
+  margin-top: 10px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.sidebar-promo-badge {
+  display: block;
+  width: 135px;
+  height: auto;
+}
+
+.topbar-play-badge-button {
+  display: inline-flex;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.topbar-play-badge-img {
+  display: block;
+  height: 28px;
+  width: auto;
+}
+
+/* Member search + role menu */
+.member-search {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.member-search-input {
+  width: 100%;
+  max-width: 360px;
+  box-sizing: border-box;
+  border: 1px solid rgba(25, 31, 24, 0.2);
+  border-radius: 10px;
+  padding: 9px 12px;
+  background: #fff;
+}
+
+.member-role-menu {
+  min-width: 180px;
+  max-height: 200px;
+  overflow-y: auto;
+}
+
+/* Invite code card action row */
+.invite-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+/* SoftBridge Form panel */
+.softbridge-form-panel {
+  margin-top: 14px;
+}
+
+.softbridge-form-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.softbridge-form-sub {
+  font-size: 0.85rem;
+  opacity: 0.8;
+}
+
+.softbridge-form-actions {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.softbridge-form-picker {
+  margin-top: 12px;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.softbridge-form-select {
+  min-width: 220px;
+}
+
+.softbridge-form-error {
+  color: #b42318;
+  font-size: 0.85rem;
+}
+
+/* Event calendar action row (replaces inline style) */
+.event-calendar-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+/* Bottom sheet full-width buttons */
+.bottom-sheet-full-button {
+  width: 100%;
+  justify-content: center;
+}
+
+/* Root landing page SSO button */
+.form-sso-button {
+  width: 100%;
+  margin-top: 10px;
+  justify-content: center;
+}
+
+/* Android app sheet step links/actions */
+.app-sheet-step-link {
+  margin-top: 8px;
+  width: fit-content;
+  display: inline-block;
+}
+
+.app-sheet-step-action {
+  margin-top: 8px;
+  width: fit-content;
+}
+
+.app-sheet-step-badge {
+  display: block;
+  width: 155px;
+  height: auto;
+}
+
+/* Event-day operations panel */
+.ops-panel {
+  margin-top: 14px;
+  display: grid;
+  gap: 14px;
+}
+
+.ops-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.ops-note {
+  font-size: 0.84rem;
+  opacity: 0.78;
+}
+
+.ops-header-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.ops-status {
+  color: #2f503c;
+  font-size: 0.86rem;
+  font-weight: 600;
+}
+
+.ops-error {
+  color: #b42318;
+  font-size: 0.86rem;
+}
+
+.ops-section {
+  display: grid;
+  gap: 10px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(25, 31, 24, 0.08);
+}
+
+.ops-section-title {
+  font-size: 0.88rem;
+}
+
+.ops-row {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  align-items: flex-end;
+}
+
+.ops-field {
+  display: grid;
+  gap: 4px;
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+.ops-field input,
+.ops-field select {
+  border: 1px solid rgba(25, 31, 24, 0.2);
+  border-radius: 8px;
+  padding: 7px 10px;
+  background: #fff;
+}
+
+.ops-input-140 {
+  width: 140px;
+}
+
+.ops-input-100 {
+  width: 100px;
+}
+
+.ops-input-90 {
+  width: 90px;
+}
+
+.ops-input-flex {
+  min-width: 220px;
+  flex: 1;
+}
+
+/* Ticket QR box */
+.ticket-qr-box {
+  margin: 16px auto 12px;
+  padding: 14px;
+  background: #ffffff;
+  border-radius: 16px;
+  border: 1px solid rgba(25, 31, 24, 0.12);
+  width: fit-content;
+  box-shadow: 0 4px 16px rgba(20, 26, 19, 0.06);
+}
+
+.ticket-qr-img {
+  display: block;
+  border-radius: 8px;
+}
+
+/* Bottom sheet form and divider helpers */
+.bottom-sheet-form {
+  display: grid;
+  gap: 12px;
+}
+
+.bottom-sheet-field {
+  display: grid;
+  gap: 4px;
+}
+
+.bottom-sheet-label {
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.bottom-sheet-divider {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 14px 0;
+}
+
+.bottom-sheet-divider-line {
+  flex: 1;
+  height: 1px;
+  background: rgba(25, 31, 24, 0.12);
+}
+
+.bottom-sheet-divider-text {
+  font-size: 0.78rem;
+  opacity: 0.6;
+}
+
+/* Certificate preview wrapper */
+.certificate-preview-wrap {
+  position: relative;
+  cursor: crosshair;
+}
+
+.certificate-preview-wrap.is-saved {
+  cursor: default;
+}
+
+/* Member role menu anchor */
+.member-role-anchor {
+  position: relative;
+}
+
+/*
+ * Consolidated mobile app shell (≤768px) — final word over layout.css and
+ * the earlier per-view blocks above. One pattern: fixed bottom nav with
+ * all 6 items in a single row, sticky compact topbar, content padded once
+ * for the bar, stacked headings, wrapping action bars, scrollable tables.
+ */
+@media (max-width: 768px) {
+  .workspace {
+    display: block;
+    padding-bottom: 0;
+  }
+
+  .workspace-sidebar {
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 900;
+    display: flex;
+    width: 100%;
+    height: auto;
+    padding: 6px max(6px, env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom)) max(6px, env(safe-area-inset-left));
+    border-top: 1px solid #e2e6de;
+    border-right: 0;
+    background: rgba(255, 255, 255, 0.97);
+    box-shadow: 0 -8px 28px rgba(29, 42, 29, 0.08);
+    backdrop-filter: blur(16px);
+  }
+
+  .workspace-sidebar .workspace-brand,
+  .workspace-sidebar .sidebar-label,
+  .workspace-sidebar .sidebar-promo {
+    display: none;
+  }
+
+  .workspace-sidebar .workspace-nav {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 3px;
+    flex: 1 1 auto;
+    width: 100%;
+    min-width: 0;
+  }
+
+  .workspace-sidebar.is-public .workspace-nav {
+    grid-template-columns: repeat(1, auto);
+    flex: 0 0 auto;
+  }
+
+  .workspace-sidebar .workspace-nav-item {
+    position: relative;
+    min-width: 0;
+    min-height: 52px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    padding: 6px 1px;
+    border-radius: 12px;
+    font-size: 10px;
+    font-weight: 600;
+    line-height: 1.1;
+    text-align: center;
+  }
+
+  .workspace-sidebar .workspace-nav-item .nav-icon {
+    display: grid;
+    width: 22px;
+    height: 20px;
+    place-items: center;
+    flex: none;
+  }
+
+  .workspace-sidebar .workspace-nav-item .nav-label-full {
+    display: none;
+  }
+
+  .workspace-sidebar .workspace-nav-item .nav-label-mobile {
+    display: block;
+    max-width: 100%;
+    overflow: hidden;
+    font-size: 10px;
+    font-weight: 600;
+    line-height: 1.1;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .workspace-sidebar .workspace-nav-item.is-active {
+    background: #e9f0e7;
+    color: #2f503c;
+  }
+
+  .workspace-sidebar .workspace-nav-item.is-active::before {
+    display: none;
+  }
+
+  .workspace-sidebar .nav-count {
+    position: absolute;
+    top: 4px;
+    right: 6px;
+    display: grid;
+    min-width: 18px;
+    height: 18px;
+    place-items: center;
+    margin: 0;
+    padding: 0 4px;
+    font-size: 9px;
+    line-height: 1;
+  }
+
+  .workspace-sidebar .sidebar-profile {
+    display: none;
+  }
+
+  .workspace-sidebar.is-public .sidebar-profile {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    margin: 0;
+    padding: 0 2px 0 8px;
+    border: 0;
+  }
+
+  .workspace-sidebar.is-public .public-signin-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    min-height: 44px;
+    max-width: 44vw;
+    overflow: hidden;
+    padding: 8px 10px;
+    border-radius: 10px;
+    background: #1c241b;
+    color: #fff;
+    font-size: 12px;
+    font-weight: 700;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    text-decoration: none;
+  }
+
+  .workspace-topbar {
+    min-height: 56px;
+    gap: 8px;
+    padding-right: max(12px, env(safe-area-inset-right));
+    padding-left: max(12px, env(safe-area-inset-left));
+  }
+
+  .topbar-breadcrumb {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .topbar-breadcrumb strong {
+    min-width: 0;
+    max-width: none;
+    overflow: hidden;
+    flex: 1 1 auto;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .workspace-top-actions {
+    flex: 0 0 auto;
+    gap: 8px;
+  }
+
+  .topbar-play-badge-img {
+    height: 26px;
+  }
+
+  .workspace-content {
+    width: 100%;
+    max-width: 100%;
+    padding: 18px 14px calc(86px + env(safe-area-inset-bottom));
+  }
+
+  .offer-status-bar {
+    padding: 9px 12px;
+    font-size: 0.8rem;
+    line-height: 1.4;
+  }
+
+  /* Headings stack; primary actions go full-width in the flow */
+  .workspace-content .page-heading-row,
+  .workspace-content .home-feed-heading {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .workspace-content .page-heading-row > .button,
+  .workspace-content .page-heading-row > .section-actions,
+  .workspace-content .home-feed-heading > .button {
+    width: 100%;
+  }
+
+  .workspace-content .page-heading-row > .section-actions .button,
+  .workspace-content .home-feed-heading > .button {
+    flex: 1 1 auto;
+  }
+
+  .workspace-content .section-heading {
+    align-items: flex-start;
+  }
+
+  /* Search: single column fields; home search keeps icon/input/button row */
+  .workspace-content .club-search {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .workspace-content .club-search .search-field,
+  .workspace-content .club-search .filter-field,
+  .workspace-content .club-search > .button {
+    grid-column: auto;
+    width: 100%;
+  }
+
+  .workspace-content .home-search-controls {
+    grid-template-columns: 20px minmax(0, 1fr) auto;
+  }
+
+  .workspace-content .home-search-controls input {
+    font-size: 16px;
+  }
+
+  /* Tabs scroll horizontally instead of overflowing */
+  .workspace-content .home-feed-tabs {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding-bottom: 2px;
+    scrollbar-width: none;
+  }
+
+  .workspace-content .home-feed-tabs::-webkit-scrollbar {
+    display: none;
+  }
+
+  .workspace-content .home-feed-tabs button {
+    flex: none;
+    white-space: nowrap;
+  }
+
+  /* Action bars wrap as flexible rows (replaces forced 2-col grid) */
+  .workspace-content .event-detail-actions,
+  .workspace-content .managed-event-actions,
+  .workspace-content .club-hero-actions,
+  .workspace-content .manage-events-toolbar-actions {
+    display: flex;
+    flex-wrap: wrap;
+    width: 100%;
+  }
+
+  .workspace-content .event-detail-actions .button,
+  .workspace-content .managed-event-actions .button,
+  .workspace-content .club-hero-actions .button,
+  .workspace-content .manage-events-toolbar-actions .button {
+    flex: 1 1 148px;
+    justify-content: center;
+    min-height: 44px;
+  }
+
+  /* Wrapping text in buttons inside action bars */
+  .workspace-content :is(.event-detail-actions, .managed-event-actions, .club-hero-actions) .button {
+    white-space: normal;
+    text-align: center;
+  }
+
+  /* Stat grids: two columns on phones */
+  .workspace-content .stat-grid,
+  .workspace-content .analytics-stat-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  /* Data tables scroll within their own box instead of stretching the page */
+  .workspace-content table {
+    display: block;
+    max-width: 100%;
+    overflow-x: auto;
+  }
+
+  .workspace-content th,
+  .workspace-content td {
+    overflow-wrap: anywhere;
+  }
+
+  /* Dialogs fit small viewports */
+  .dialog-card {
+    width: min(560px, calc(100vw - 32px));
+    max-height: calc(100dvh - 48px);
+    overflow-y: auto;
+  }
+
+  .dialog-actions {
+    flex-direction: column;
+  }
+
+  .dialog-actions .button {
+    width: 100%;
+    justify-content: center;
+    min-height: 46px;
+  }
+}
+
+@media (max-width: 560px) {
+  .topbar-breadcrumb > span {
+    display: none;
+  }
+}
+
+@media (max-width: 460px) {
+  .workspace-content .event-detail-actions .button,
+  .workspace-content .managed-event-actions .button,
+  .workspace-content .club-hero-actions .button,
+  .workspace-content .manage-events-toolbar-actions .button {
+    flex-basis: 100%;
+  }
+}
+
+@media (max-width: 420px) {
+  .workspace-top-actions .topbar-play-badge-button {
+    display: none;
+  }
+
+  .workspace-content {
+    padding-right: 12px;
+    padding-left: 12px;
+  }
+
+  .workspace-content .home-search-controls .button {
+    padding: 0 8px;
+    font-size: 12px;
+  }
+}
